@@ -15,9 +15,11 @@ field's **SHACL-UI editor** to a widget and renders the form.
 - 🦀 **rudof-over-WASM engine** — parsing, **real SHACL validation**, value
   projection, and serialization all run in the rudof wasm module. No JS RDF
   reimplementation; one graph, one source of truth.
-- 🎛️ **SHACL-UI editors** — the field's editor comes from the
-  [SHACL-UI](https://www.w3.org/TR/shacl12-ui/) `shui:editor` term, with a
-  datatype / `nodeKind` / `sh:in` / `sh:class` / `sh:node` fallback.
+- 🎛️ **SHACL-UI editors** — the field's editor is the one the profile declares
+  (`shui:editor`) or the best result of the
+  [SHACL-UI](https://www.w3.org/TR/shacl12-ui/) score function. Where no widget
+  matches, the field is reported to the application, as the draft requires, and
+  drawn with a control the application chooses.
 - 🎨 **Kanzo-native + overridable** — renders with
   [@kanzo-tech/ui](https://github.com/Kanzo-Tech/kanzo-ui) over
   [Ark UI](https://ark-ui.com); swap any input by overriding its widget.
@@ -28,10 +30,10 @@ field's **SHACL-UI editor** to a widget and renders the form.
   [@kanzo-tech/ai](https://github.com/Kanzo-Tech/kanzo-ui)'s `Assist`: ghost text
   in textareas (Tab/Esc), candidate values under text fields and tags fields, and
   the field's own SHACL constraints in every prompt. The core imports no AI package.
-- 📦 **Small example shapes** in the playground — a conditional field in SHACL
-  Core and in SHACL 1.2, and one property per editor.
-- 🧩 **ShEx-ready** — the engine seam is shape-language-agnostic; ShEx can be
-  added without touching the UI.
+- 📦 **Small example shapes** in the playground — a conditional field with
+  SHACL 1.2's `sh:targetWhere`, and one property per editor.
+- 🧩 **ShEx** — rudof also implements ShEx; generating forms from ShEx schemas is
+  future work, and the form model still uses SHACL terms.
 
 ## A running example
 
@@ -42,8 +44,7 @@ answer is yes, a description of its variables:
 ```turtle
 ex:DatasetShape a sh:NodeShape ;
   sh:targetClass dcat:Dataset ;
-  sh:property ex:title , ex:structured ;
-  sh:or ( [ sh:not ex:HasStructuredData ] ex:DescribesVariables ) .
+  sh:property ex:title , ex:structured .
 
 ex:title sh:path dct:title ;
   sh:name "Title"@en , "Título"@es ;
@@ -66,6 +67,8 @@ ex:DescribesVariables a sh:NodeShape ;       # the consequence, T
     sh:message "Describe the variables of a structured dataset."@en ,
                "Describe las variables de un dataset estructurado."@es ] .
 
+ex:DescribesVariables sh:targetWhere ex:HasStructuredData .
+
 ex:VariableShape a sh:NodeShape ;
   sh:property [ sh:path csvw:name ; sh:name "Name"@en , "Nombre"@es ;
                 sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] .
@@ -83,16 +86,16 @@ Each line has a visible consequence:
   the reader's language, and so is the message shown while it is empty.
 - `ex:structured` is a boolean that may occur at most once, so it is a single yes/no
   control and nothing offers a second value.
-- The `sh:or` on the dataset shape says that a dataset either does not satisfy the
-  condition (`ex:HasStructuredData`) or satisfies the consequence
-  (`ex:DescribesVariables`). While the answer is "no" the variables are not in the
-  form at all; when it becomes "yes" they appear, are required, and the record is
-  reported invalid until one is described.
+- `sh:targetWhere` (SHACL 1.2 Core) makes `ex:DescribesVariables` apply to exactly
+  the nodes that conform to `ex:HasStructuredData`. While the answer is "no" the
+  dataset is not a target of it and the variables are not in the form; when it
+  becomes "yes" they appear, are required, and the record is reported invalid until
+  one is described.
 - A variable is itself described by a shape (`sh:node`), so it is edited in a nested
   form with its own required field.
 
-The same graph validates the result: the form cannot accept what the profile
-rejects, because one engine produces both. This is the example the
+The same graph validates the result, and the same engine produces both the form
+and the validation report, which is meant to keep them from disagreeing. This is the example the
 [playground](https://kanzo-tech.github.io/metadata-form/) opens on.
 
 ## Install
@@ -358,17 +361,9 @@ host with its own "Save" can call `form.setRevealAll(true)` on a failed submit.
 
 ### Conditional fields
 
-A field that belongs in the form only when another answer makes it so is stated as
-the constraint itself, not in a rule language of the form's own. Two standard
-spellings are read, and the tests run the running example in both and check that
-they give the same verdict, the same error and the same message on the same field:
-
-- **SHACL Core**: `sh:or ( [ sh:not C ] T )` on the node shape — either the node does
-  not satisfy the condition `C`, or it satisfies the consequence `T`. It is recognised
-  deliberately narrowly (two branches, one of which only negates a shape), so every
-  other `sh:or` stays a disjunction.
-- **SHACL 1.2**: `T sh:targetWhere C` — the consequence is a shape that applies to
-  exactly the nodes satisfying the condition.
+A field that belongs in the form only when another answer makes it so is stated with
+SHACL 1.2 Core's `sh:targetWhere`: `T sh:targetWhere C` makes the shape `T` apply
+to exactly the nodes that conform to `C`.
 
 ```turtle
 ex:DescribesVariables a sh:NodeShape ;       # the consequence, T
@@ -377,11 +372,15 @@ ex:DescribesVariables a sh:NodeShape ;       # the consequence, T
     sh:node ex:VariableShape ; sh:minCount 1 ] .
 ```
 
-The rule for drawing them is one sentence: **the fields of the consequence are shown
-exactly when the validator says the condition holds**. The form has no logic of its
-own for deciding this; after each edit it asks the engine that will validate the
-record. The engine also validates the node against the consequence by itself, which
-is what puts the error on the field that can fix it rather than on the `sh:or`.
+The fields of `T` are shown exactly when the engine says the node is a target of
+`T`; the form has no logic of its own for deciding this, and the node is validated
+against `T` like any other target, so the error lands on the field that can fix it.
+
+Other ways of writing "if C then T" — the SHACL 1.0 implication
+`sh:or ( [ sh:not C ] T )`, or `sh:if`/`sh:then` — are constraints like any other:
+they are validated, and the error is reported on the node, but the form does not
+read them as conditional fields. SHACL-UI defines conditional sub-forms only as an
+editor's note, so reading them would be a rule of this library's own.
 A third spelling, a node expression that computes `sh:minCount`, is not supported.
 
 ### Attribution
@@ -393,8 +392,9 @@ the rest of the interface. `attribution={false}` removes it.
 
 Shapes are just SHACL/Turtle strings — bring your own. The
 [playground](https://kanzo-tech.github.io/metadata-form/) opens on three small ones
-(`examples/paper-*`): a conditional field stated with `sh:or`, the same condition
-with SHACL 1.2's `sh:targetWhere`, and one property per `shui:` editor. Full
+(`examples/paper-*`): a conditional field stated with SHACL 1.2's
+`sh:targetWhere`, the same condition stated with `sh:or` (validated, with no
+conditional field), and one property per `shui:` editor. Full
 profiles used by the tests and the evaluation (`examples/health-dcat-ap`, among
 others) are in the repository to copy from. The library itself ships no shapes
 (its job is shape→form, not shipping vocabularies).
@@ -432,9 +432,9 @@ inside a `FieldArray` with add/remove.
 
 | `shui:` editor | Picked when | Control | Repeatable |
 | --- | --- | --- | --- |
-| `TextFieldEditor` | anything with no better fact (the fallback) | `Input` | **`TagsInput`** — chips, one control |
+| `TextFieldEditor` | a text literal (`xsd:string`, …) | `Input` | **`TagsInput`** — chips, one control |
 | `TextAreaEditor` | stated | `Textarea`, ghost text under `assistUi` | rows |
-| `RichTextEditor` | stated | `Textarea` — **the design system ships no rich-text editor**; the profile asked for something we do not have | rows |
+| `RichTextEditor` | stated | **not implemented**: the next-best implemented widget, or the application default, and the field is reported | — |
 | `TextFieldWithLangEditor` | `sh:datatype rdf:langString` | `InputGroup` + the language picker in its trailing slot; the language can be chosen before the text | rows |
 | `TextAreaWithLangEditor` | stated | `Textarea` (with the same ghost text) + the language picker under it | rows |
 | `NumberFieldEditor` | numeric `sh:datatype` | `NumberInput` — steppers, scrubber, `tabular-nums`; bounds from `sh:minInclusive`/`sh:maxInclusive` | rows |
@@ -442,15 +442,37 @@ inside a `FieldArray` with add/remove.
 | `EnumSelectEditor` | `sh:in` | ≤ 4 options: `SegmentGroup` (a required one, with nothing chosen yet, draws its options as separate buttons). ≤ 15: `NativeSelect`. Beyond that a searchable `Combobox` | **`Combobox multiple`** |
 | `DatePickerEditor` | `sh:datatype xsd:date` | `DatePicker` + calendar | rows |
 | `DateTimePickerEditor` | `sh:datatype xsd:dateTime` | `DatePicker` + a time `Input` | rows |
-| `IRIEditor` | `sh:nodeKind sh:IRI`, or `xsd:anyURI` | `Input type="url"` | rows |
+| `IRIEditor` | `sh:nodeKind sh:IRI` | `Input type="url"` | rows |
 | `AutoCompleteEditor` | `sh:class` | `Combobox` over `assist.search`, custom IRIs allowed; plain IRI entry with no `assist` | **`Combobox multiple`** (`TagsInput` with no `assist`) |
 | `InstancesSelectEditor` | stated | same body as `AutoCompleteEditor`, its own registry entry | as above |
 | `SubClassEditor` | stated | same body as `AutoCompleteEditor`, its own registry entry — **see the gap below** | as above |
-| `DetailsEditor` | `sh:node` | a nested `<NodeForm>` inside a `FieldArray` | rows |
+| `DetailsEditor` | stated | a nested `<NodeForm>` inside a `FieldArray` | rows |
 | `BlankNodeEditor` | stated | the same nested sub-form: whether the resource gets an IRI is the graph's business, not the form's | rows |
 
 An explicit `shui:editor` always wins, including over the repeatable form — so
 overriding one field is one registry entry, never a fork of the selection rules.
+
+### When no widget matches
+
+The SHACL-UI draft "deliberately does not define a fallback widget": when the score
+function returns nothing, a renderer "MUST report this to the application". It also
+"MUST NOT select … a widget that it does not implement". So:
+
+- a field the score function gave no editor has none (`editorId` is absent), and
+  `useMetadataForm`'s `onDiagnostic` receives a `no-widget` diagnostic for it;
+- a field whose best widget this registry does not implement (rich text, or an
+  editor IRI the registry lacks) takes the highest-scoring widget it does implement,
+  unless the profile declared that editor or two implemented widgets tie; otherwise
+  `<MetadataForm onDiagnostic>` receives a `no-widget` diagnostic;
+- either way the field is drawn with the application's own control, the registry
+  entry `UNMATCHED`. The default is a plain text field; replace it with
+  `widgets={{ [UNMATCHED]: MyControl }}`. A field with `sh:node` is drawn as a
+  nested form.
+
+Where several property shapes on one path disagree on a presentation fact (a name
+in one language, a group, an order, a declared editor), the field does not use it
+and the disagreement is reported (`conflicting-constraint`); the constraints
+themselves are conjoined, as validation does.
 
 ### What this does not render
 
@@ -474,6 +496,10 @@ sees the whole shape; it is the *input* that cannot express the constraint.
   text, and a tag per chip has nowhere to live.
 - **`sh:hasValue`** — the required value is neither pre-filled nor pinned; it shows
   up as a validation message when it is missing.
+- **`sh:or` / `sh:xone`** — a disjunction is a constraint on values: no branch is
+  taken as the field's type, and there is no picker between alternatives. A field
+  whose only type facts are inside an `sh:or` gets whatever the score function
+  gives it, often nothing (see *When no widget matches*).
 - **`sh:qualifiedValueShape`** — no control distinguishes "at least two of these
   values must match *that* shape" from the rest of the list.
 - **Class hierarchies (`SubClassEditor`)** — a real gap. rudof projects options as

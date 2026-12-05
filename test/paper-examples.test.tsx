@@ -26,7 +26,7 @@ const XSD_BOOLEAN = "http://www.w3.org/2001/XMLSchema#boolean";
 const MIN_COUNT = "http://www.w3.org/ns/shacl#MinCountConstraintComponent";
 
 /**
- * The paper's Listing 1 is `shapes.ttl` behind a prefix block. The paper repository
+ * The paper's Listing 1 is the `sh:targetWhere` example's `shapes.ttl` behind a prefix block. The paper repository
  * is optional: point `PAPER_LISTINGS` at its `tex/listings` directory to check the
  * example has not drifted from the listing; without it the check is skipped.
  */
@@ -34,14 +34,15 @@ const listing = process.env.PAPER_LISTINGS ? join(process.env.PAPER_LISTINGS, "e
 
 describe("the paper's Listing 1", () => {
   it.skipIf(!listing || !existsSync(listing))("is the body of the example's shapes, byte for byte", () => {
-    expect(paperConditionalShapes.endsWith(readFileSync(listing!, "utf8"))).toBe(true);
-    const prefixes = paperConditionalShapes.slice(0, paperConditionalShapes.length - readFileSync(listing!, "utf8").length);
+    expect(paperTargetWhereShapes.endsWith(readFileSync(listing!, "utf8"))).toBe(true);
+    const prefixes = paperTargetWhereShapes.slice(0, paperTargetWhereShapes.length - readFileSync(listing!, "utf8").length);
     expect(prefixes.split("\n").filter((l) => l.trim() && !l.startsWith("@prefix"))).toEqual([]);
   });
 });
 
 /** The same condition, stated as an implication of Core (`sh:or ( [ sh:not C ] T )`)
- *  and as SHACL 1.2's `sh:targetWhere`: the form behaves the same for both. */
+ *  and as SHACL 1.2's `sh:targetWhere`. Both validate the same data the same way;
+ *  only the second says, in a way a form can read, which fields apply to a node. */
 const CONDITIONALS = {
   "sh:or":
     { shapes: paperConditionalShapes, data: paperConditionalSampleData, rootShape: paperConditionalRootShape },
@@ -63,7 +64,7 @@ const fieldOf = (form: ReturnType<typeof useMetadataForm>, path: string): FieldM
   form.model && allFields(form.model).find((f) => f.path.value === path);
 
 describe.each(
-  (Object.keys(CONDITIONALS) as (keyof typeof CONDITIONALS)[]).flatMap((statedWith) => [
+  (["sh:targetWhere"] as const).flatMap((statedWith) => [
     [statedWith, "en", "en", "Describe the variables of a structured dataset."] as const,
     [statedWith, "es", ["es"], "Describe las variables de un dataset estructurado."] as const,
   ]),
@@ -99,6 +100,22 @@ describe.each(
   });
 });
 
+describe("the running example stated with sh:or", () => {
+  it("is validated, and shows no conditional field", async () => {
+    const { result } = openForm("sh:or", { locale: "en" });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    const focus = result.current.focusNode!;
+    const structured = fieldOf(result.current, STRUCTURED)!;
+    const yes = literal("true", namedNode(XSD_BOOLEAN));
+    const no = literal("false", namedNode(XSD_BOOLEAN));
+    act(() => result.current.graph!.setValue(focus, structured.write!, no, yes));
+    // The validator rejects the dataset; the form has no field to put the error on,
+    // because an sh:or is a constraint, not a statement of which fields apply.
+    await waitFor(() => expect(result.current.isValid).toBe(false));
+    expect(fieldOf(result.current, VARIABLES)).toBeUndefined();
+  });
+});
+
 describe("the mapping example", () => {
   it("resolves each property to the editor the paper's figure names", async () => {
     const { result } = renderHook(() =>
@@ -114,7 +131,7 @@ describe("the mapping example", () => {
       allFields(result.current.model!).map((f) => [f.path.value.replace("http://example.org/", ""), f]),
     );
     const local = (id: string) => id.replace(/^.*[#/]/, "");
-    const editorOf = (name: string) => local(editors[name].editorId);
+    const editorOf = (name: string) => local(editors[name].editorId ?? "");
 
     expect(editorOf("status")).toBe(local(Editors.EnumSelect));
     expect(editorOf("active")).toBe(local(Editors.Boolean));
@@ -140,10 +157,10 @@ describe("the mapping example", () => {
  *
  * The Core implication `sh:or ( [ sh:not C ] T )` reports one node-level `sh:or`
  * result on the focus node; `sh:targetWhere` reports the consequent's own
- * path-level result. So the verdict of the whole-graph validation and the error the
- * form puts on the field are what must agree — not the shape of the report.
+ * path-level result. So the verdict of the whole-graph validation is what must
+ * agree — not the shape of the report.
  */
-describe("the two encodings of the conditional agree", () => {
+describe("the two encodings of the conditional give one verdict", () => {
   const PREFIXES = `
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dct: <http://purl.org/dc/terms/> .
@@ -178,22 +195,4 @@ describe("the two encodings of the conditional agree", () => {
     }
   });
 
-  it.each(CASES)("puts the same error on the same field of the form: $name", async ({ data, conforms }) => {
-    const seen: Record<string, { path: string; constraint: string | undefined; message: string }[]> = {};
-    for (const [encoding, { shapes, rootShape }] of ENCODINGS) {
-      const { result } = renderHook(() =>
-        useMetadataForm({ shapes, data, rootShape, validateOn: "change", locale: "en" }),
-      );
-      await waitFor(() => expect(result.current.ready).toBe(true));
-      await waitFor(() => expect(result.current.isValid).toBe(conforms));
-      const fields = new Map(allFields(result.current.model!).map((f) => [f.id, f.path.value]));
-      seen[encoding] = [...result.current.errors].flatMap(([id, list]) =>
-        list.map((e) => ({ path: fields.get(id) ?? id, constraint: e.constraint, message: result.current.messageOf(e) })),
-      );
-    }
-    const [first, ...rest] = Object.values(seen);
-    for (const other of rest) expect(other).toEqual(first);
-    if (!conforms) expect(first.map((e) => e.path)).toEqual([VARIABLES]);
-    else expect(first).toEqual([]);
-  });
 });

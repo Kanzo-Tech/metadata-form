@@ -7,9 +7,11 @@ export function freshFocusNode(): Term {
   return blankNode();
 }
 
-/** Resolve the root node shape from the focus node's rdf:type values (read from
- *  the engine session backend): explicit > rdf:type vs target class > first shape
- *  with a target class > first shape. */
+/** Resolve the root node shape: the explicit one; else the shape that targets one
+ *  of the focus node's rdf:type values; else the single target-class shape that no
+ *  other shape nests via sh:node. When none of these singles out one shape the
+ *  result is undefined and the caller must be told to pass `rootShape`: picking
+ *  "the first" shape would be a rule of ours, not of the shapes graph. */
 export function resolveRootShapeFromTypes(
   shapes: ShapeModel,
   types: string[],
@@ -33,13 +35,12 @@ export function resolveRootShapeFromTypes(
   const nested = new Set<string>();
   for (const s of shapes.nodeShapes.values()) {
     collectNodeRefs(s.properties, nested);
-    for (const c of s.conditionals ?? []) collectNodeRefs([...c.then, ...c.else], nested);
+    for (const c of s.conditionals ?? []) collectNodeRefs(c.then, nested);
   }
   const active = [...shapes.nodeShapes.values()].filter((s) => !s.deactivated);
   const targets = active.filter((s) => s.targetClasses.length > 0);
-  const root = targets.find((s) => !nested.has(s.id)) ?? targets[0];
-  if (root) return root;
-  return active[0];
+  const entries = targets.filter((s) => !nested.has(s.id));
+  return entries.length === 1 ? entries[0] : undefined;
 }
 
 /** Collect every `sh:node` reference reachable from these shapes (including

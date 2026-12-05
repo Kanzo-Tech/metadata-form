@@ -110,7 +110,6 @@ export interface Strings {
     noMatches: string;
     remove: string;
     /** Accessible name of the value-kind selector. `{field}` is the field label. */
-    kindOfValue: string;
     loading: string;
     /** `{error}` is the failure's own message. */
     loadFailed: string;
@@ -197,8 +196,6 @@ export const EN: Strings = {
       "Shown for reference. This value belongs to a related resource that does not exist yet — fill that section in first and this field becomes editable.",
     "intermediate-ambiguous":
       "Shown for reference. This value could belong to more than one related resource, so there is no single place to store a change.",
-    "disjunction-of-shapes":
-      "Shown for reference. The profile accepts several alternatives here, and every one of them describes a related resource with a structure of its own rather than a value that can be typed in.",
     "unsatisfiable-conjunction":
       "Shown for reference. Several rules in the profile apply to this field and contradict one another, so no value could satisfy all of them.",
   },
@@ -215,7 +212,6 @@ export const EN: Strings = {
     addRow: "Add",
     noMatches: "No matches",
     remove: "Remove",
-    kindOfValue: "{field} — kind of value",
     loading: "Loading…",
     loadFailed: "Failed to load form: {error}",
     group: "Group {n}",

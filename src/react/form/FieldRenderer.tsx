@@ -7,14 +7,10 @@ import {
   FieldHelper,
   FieldLabel,
   FieldRequiredIndicator,
-  NativeSelect,
-  NativeSelectOption,
 } from "@kanzo-tech/ui";
 import type { Term } from "@rdfjs/types";
 import type { AssistUiProps } from "../assistUi.js";
-import { alternativeFor } from "../../form/disjunction.js";
 import type {
-  FieldAlternative,
   FieldModel,
   FormModel,
   ValueSlot,
@@ -25,13 +21,13 @@ import {
   type AssistWrap,
   optionsFor,
   resolveWidget,
+  UNMATCHED,
   stepFor,
   widgetAssist,
   widgetMulti,
   widgetRender,
 } from "../widgets/widgets.js";
 import { useFocusNode, useFormContext } from "./context.js";
-import { fill } from "../../i18n/strings.js";
 import { useFieldBinding } from "../hooks/useFieldBinding.js";
 import { NodeForm } from "./NodeForm.js";
 
@@ -65,11 +61,6 @@ export function FieldRenderer({ field }: { field: FieldModel }) {
   // once, by pressing that summary.
   const [touched, setTouched] = useState(false);
   const errs = touched || revealAll ? ops.errors : [];
-
-  // Which alternative an EMPTY row is offering (see `altAt` below, where the rule
-  // is argued). Declared up here with the other row state because the nested
-  // branch returns before reaching it, and a hook may not be reached conditionally.
-  const [picked, setPicked] = useState<Record<string, string>>({});
 
   const singleValue = !field.repeatable;
   const rowCount = singleValue ? 1 : real.length + pending;
@@ -124,90 +115,39 @@ export function FieldRenderer({ field }: { field: FieldModel }) {
     );
   }
 
-  // `sh:or` is a constraint on VALUES, so which alternative is in force is a
-  // per-row question, not a per-field one — and for a row that already holds a
-  // value the value itself answers it (`alternativeFor`), never this state. What is
-  // kept here is only the choice for a row that has nothing in it yet, which
-  // nothing else can answer.
-  const alts = field.alternatives;
-  const altAt = (i: number): FieldAlternative | undefined => {
-    if (!alts) return undefined;
-    const current = real[i]?.value ?? null;
-    if (current) return alternativeFor(alts, current);
-    return alts.find((a) => a.id === picked[rowKey(i)]) ?? alts[0];
-  };
-  /** The field as one row's alternative makes it: the editor to render and the
-   *  constraints that bind the committed term. Substituting these two IS rendering
-   *  the branch — see `FieldAlternative`. */
-  const fieldAt = (i: number): FieldModel => {
-    const alt = altAt(i);
-    return alt ? { ...field, editorId: alt.editorId, constraints: alt.constraints } : field;
-  };
-
-  const entryFor = (f: FieldModel) => {
-    const found = resolveWidget(f, widgets);
-    if (!found) {
-      throw new Error(
-        `No widget for editor ${f.editorId} on ${f.id}, and none for the ` +
-          `plain text field either — the registry is missing ${Editors.TextField}.`,
-      );
-    }
-    return found;
-  };
-
-  const entry = entryFor(field);
-  // One control for the whole list cannot hold a per-value alternative, so a field
-  // that offers alternatives renders its rows one at a time.
-  const Multi = alts ? undefined : widgetMulti(entry);
+  const entry = resolveWidget(field, widgets).entry;
+  if (!entry) {
+    throw new Error(
+      `No widget for ${field.id}, and the registry has no application default ` +
+        `for unmatched fields either (${UNMATCHED}).`,
+    );
+  }
+  const Multi = widgetMulti(entry);
   // Model assistance, where the form has a UI for it and the widget declares it.
   const assisted = assistUi && !field.readOnly && widgetAssist(entry) ? BoundAssist : undefined;
 
-  const searchFor = (f: FieldModel) => {
-    const classIri = f.constraints.classIri;
-    if (!assist?.search || !classIri) return undefined;
-    const classIn = f.constraints.classIn;
-    return (query: string, signal?: AbortSignal) => assist.search!({ classIri, classIn, query, signal });
-  };
-  const loadOptions = searchFor(field);
-
-  /** Switch a row to another alternative. A row that already holds a value is
-   *  re-committed under the new binding rather than left alone: the alternative a
-   *  value is on is read back off the term, so a term that still says `xsd:double`
-   *  would put the picker straight back where it was. */
-  const pickAlternative = (i: number, altId: string) => {
-    setPicked((p) => ({ ...p, [rowKey(i)]: altId }));
-    const current = real[i]?.value ?? null;
-    const alt = alts?.find((a) => a.id === altId);
-    if (!current || !alt) return;
-    setTouched(true);
-    const rebound = primitiveToTerm(
-      { ...field, editorId: alt.editorId, constraints: alt.constraints },
-      termToPrimitive(current),
-      languageOf(current),
-    );
-    if (rebound) ops.setValue(current, rebound);
-  };
+  const classIri = field.constraints.classIri;
+  const loadOptions =
+    assist?.search && classIri
+      ? (query: string, signal?: AbortSignal) => assist.search!({ classIri, query, signal })
+      : undefined;
 
   const row = (i: number) => {
     const slot: ValueSlot = real[i] ?? { id: rowKey(i), value: null };
-    const rowField = fieldAt(i);
-    const Widget = widgetRender(entryFor(rowField));
-    const c = rowField.constraints;
-    const options = optionsFor(rowField);
-    const step = stepFor(rowField);
-    const classIri = c.classIri;
-    const rowLoadOptions = searchFor(rowField);
+    const Widget = widgetRender(entry);
+    const c = field.constraints;
+    const options = optionsFor(field);
+    const step = stepFor(field);
     const control = (
       <Widget
         value={termToPrimitive(slot.value)}
         language={languageOf(slot.value)}
         languageIn={c.languageIn}
-        onChange={(v, language) => setTerm(i, primitiveToTerm(rowField, v, language))}
+        onChange={(v, language) => setTerm(i, primitiveToTerm(field, v, language))}
         options={options}
-        loadOptions={rowLoadOptions}
+        loadOptions={loadOptions}
         assist={assisted}
         classIri={classIri}
-        classIn={c.classIn}
         required={field.required}
         step={step}
         min={c.minInclusive}
@@ -225,31 +165,10 @@ export function FieldRenderer({ field }: { field: FieldModel }) {
         maxCount={field.maxCount}
         repeatable={field.repeatable}
         defaultValue={termToPrimitive(c.defaultValue ?? null)}
-        label={rowField.label}
+        label={field.label}
       />
     );
-    if (!alts) return control;
-    // The picker sits above the editor, not beside it: it decides WHICH editor is
-    // below, so reading it after the control would be reading the answer before the
-    // question.
-    return (
-      <div className="flex flex-col gap-2">
-        <NativeSelect
-          className="w-full"
-          aria-label={fill(strings.chrome.kindOfValue, { field: field.label })}
-          data-alternatives={field.id}
-          value={altAt(i)!.id}
-          onChange={(e) => pickAlternative(i, e.target.value)}
-        >
-          {alts.map((a) => (
-            <NativeSelectOption key={a.id} value={a.id}>
-              {a.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        {control}
-      </div>
-    );
+    return control;
   };
 
   // A repeatable field whose editor knows how to hold a whole list renders as ONE
@@ -267,7 +186,6 @@ export function FieldRenderer({ field }: { field: FieldModel }) {
       options={optionsFor(field)}
       loadOptions={loadOptions}
       classIri={field.constraints.classIri}
-      classIn={field.constraints.classIn}
       minCount={field.minCount}
       maxCount={field.maxCount}
       assist={assisted}

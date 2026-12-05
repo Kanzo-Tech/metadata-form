@@ -10,12 +10,14 @@ import { evidenzeShapes, evidenzeRootShape } from "@examples/evidenze-dataspace/
 import { evidenzeHealthShapes, evidenzeHealthRootShape } from "@examples/evidenze-health/index.js";
 
 /**
- * End-to-end conditional rendering through the REAL rudof wasm: the Evidenze shape states a conditional as the
- * standard implication `sh:or ( [ sh:not C ] T )` (SHACL Core §4.6.1, §4.6.3), which reveals the
- * `evds:accessJustification` field only when the focus's `dct:accessRights` is
- * RESTRICTED. rudof evaluates the condition and reports it via `satisfied`; the
- * form gains/loses the field with no per-field logic on the JS side, and the
- * branch's own validation result reaches the field inline.
+ * End-to-end conditional rendering through the REAL rudof wasm: the Evidenze shapes
+ * state a conditional with `sh:targetWhere` (SHACL 1.2 Core §3.1.3.6) — a shape that
+ * targets exactly the datasets whose `dct:accessRights` is RESTRICTED — so the
+ * `evds:accessJustification` field belongs to the form only then. rudof evaluates
+ * the condition and reports it via `satisfied`; the form gains/loses the field with
+ * no per-field logic on the JS side, and the shape's own validation result reaches
+ * the field inline. The SHACL 1.0 spelling `sh:or ( [ sh:not C ] T )` is a
+ * constraint like any other: validated, and not read as a conditional.
  */
 
 const ACCESS = "http://purl.org/dc/terms/accessRights";
@@ -48,7 +50,7 @@ async function open(shapesTtl: string, rootShape: string) {
   return { engine, shapes, session, focus, rebuild };
 }
 
-describe("conditional rendering as a SHACL Core implication — real rudof wasm", () => {
+describe("conditional rendering with sh:targetWhere — real rudof wasm", () => {
   it("reveals the then field only when the condition holds; satisfied flag flips live", async () => {
     const { session, focus, rebuild } = await open(evidenzeShapes, evidenzeRootShape);
 
@@ -63,7 +65,7 @@ describe("conditional rendering as a SHACL Core implication — real rudof wasm"
     const justification = allFields(restricted.model).find((f) => f.path.value === JUSTIFICATION);
     expect(justification).toBeTruthy();
     expect(justification!.required).toBe(true);
-    expect(justification!.guard).toMatchObject({ branch: "then" });
+    expect(justification!.guard?.conditionId).toBeTruthy();
     expect(restricted.tree.satisfied.get(focus.value)?.size ?? 0).toBe(1);
 
     // Switch to PUBLIC → condition false again → field disappears, and the form is valid.
@@ -74,12 +76,12 @@ describe("conditional rendering as a SHACL Core implication — real rudof wasm"
     expect(pub.results.filter((r) => r.pathKey === JUSTIFICATION || r.constraint === `${SH}OrConstraintComponent`)).toEqual([]);
   });
 
-  it("RESTRICTED without a justification: one inline MinCount with the author's message, no sh:or rollup", async () => {
+  it("RESTRICTED without a justification: one inline MinCount with the author's message", async () => {
     const { session, focus, rebuild } = await open(evidenzeShapes, evidenzeRootShape);
     session.backend.add(focus, namedNode(ACCESS), namedNode(RESTRICTED));
     const { tree, results, report } = await rebuild();
 
-    expect(tree.nodes.filter((n) => n.branchOf)).toHaveLength(1);
+    expect(tree.nodes.filter((n) => n.shapeId.endsWith("RestrictedAccessRequirements"))).toHaveLength(1);
     const onJustification = results.filter((r) => r.pathKey === JUSTIFICATION);
     expect(onJustification).toHaveLength(1);
     expect(onJustification[0].constraint).toBe(`${SH}MinCountConstraintComponent`);
@@ -105,32 +107,32 @@ describe("conditional rendering as a SHACL Core implication — real rudof wasm"
     expect(report.issues.rows.find((r) => r.key === `${focus.value}|${VARIABLES}`)?.messages.find((m) => m.language === "es")?.value).toMatch(/diccionario de variables/i);
   });
 
-  it("an anonymous-branch implication validates its branch through the blank-node thenId", async () => {
+  it("the SHACL 1.0 spelling sh:or ( [ sh:not C ] T ) is validated, and shows no conditional field", async () => {
     const ttl = `
       @prefix sh: <${SH}> .
       @prefix ex: <http://example.org/> .
       ex:S a sh:NodeShape ; sh:targetClass ex:T ;
         sh:property [ sh:path ex:flag ; sh:name "Flag"@en ] ;
         sh:or ( [ sh:not [ sh:property [ sh:path ex:flag ; sh:hasValue true ] ] ]
-                [ sh:property [ sh:path ex:extra ; sh:name "Extra"@en ; sh:minCount 1 ;
-                                sh:message "Extra is required when flagged"@en ] ] ) .
+                [ sh:property [ sh:path ex:extra ; sh:name "Extra"@en ; sh:minCount 1 ] ] ) .
     `;
     const engine = createRudofEngine();
     const shapes = await engine.loadShapes(ttl);
-    const cond = shapes.nodeShapes.get("http://example.org/S")!.conditionals?.[0];
-    expect(cond?.thenId).toMatch(/^_:/);
+    expect(shapes.nodeShapes.get("http://example.org/S")!.conditionals ?? []).toEqual([]);
     await engine.loadData(`@prefix ex: <http://example.org/> . ex:x a ex:T ; ex:flag true .`);
     const x = namedNode("http://example.org/x");
     const tree = projectTree((f, s) => engine.projectFormSync(f, s), shapes, "http://example.org/S", x);
-    expect(tree.nodes[1]).toMatchObject({ shapeId: cond!.thenId, branchOf: "http://example.org/S" });
+    const model = buildFormModel({ shapes, focusNode: x, shape: shapes.nodeShapes.get("http://example.org/S")!, values: tree.values, satisfied: tree.satisfied });
+    expect(allFields(model).map((f) => f.path.value)).toEqual(["http://example.org/flag"]);
     const results = await engine.validateTree(tree.nodes);
-    expect(results.map((r) => r.pathKey)).toEqual(["http://example.org/extra"]);
+    expect(results.map((r) => r.constraint)).toEqual([`${SH}OrConstraintComponent`]);
   });
 
-  it("the shapes state the conditional in SHACL Core, not as sh:if", () => {
+  it("the shapes state the conditional with sh:targetWhere, not as sh:if or sh:or", () => {
     for (const ttl of [evidenzeShapes, evidenzeHealthShapes]) {
       expect(ttl).not.toMatch(/sh:(if|then|else)\b/);
-      expect(ttl).toMatch(/sh:or\s*\(\s*\[\s*sh:not\b/);
+      expect(ttl).not.toMatch(/sh:or\s*\(\s*\[\s*sh:not\b/);
+      expect(ttl).toMatch(/sh:targetWhere/);
     }
   });
 

@@ -1,6 +1,5 @@
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import { INTEGRAL, NUMERIC } from "../../form/termBinding.js";
-import { Editors } from "../../form/vocab/shacl-ui.js";
 import type { FieldModel } from "../../form/FormModel.js";
 import type { WidgetOption } from "../../assist.js";
 
@@ -40,10 +39,6 @@ export interface WidgetProps {
   assist?: AssistWrap;
   /** The sh:class IRI for `reference` fields. */
   classIri?: string;
-  /** Every class the value may belong to, when an `sh:or` allowed more than one
-   *  (`classIri` is the first). A widget that searches instances should search all
-   *  of them; one that reads a single class still works off `classIri`. */
-  classIn?: string[];
   /** True when the field must hold a value (`sh:minCount` ≥ 1). Presentational
    *  only — a widget may pick a different control (a switch has no "unset"). The
    *  *state* props a widget would otherwise thread — invalid, disabled — are NOT
@@ -107,8 +102,6 @@ export interface MultiWidgetProps {
   options?: WidgetOption[];
   loadOptions?: (query: string, signal?: AbortSignal) => Promise<WidgetOption[]>;
   classIri?: string;
-  /** See {@link WidgetProps.classIn}. */
-  classIn?: string[];
   minCount?: number;
   maxCount?: number;
   placeholder?: string;
@@ -162,17 +155,35 @@ export function widgetMulti(entry: WidgetEntry): MultiWidget | undefined {
 }
 
 /**
- * The widget for a field: the one registered for its editor. The engine chose the
- * editor; the only thing decided here is what to render for an editor the registry
- * has no control for — a profile's own `shui:editor` — which is the plain text
- * field the engine itself falls back to.
- *
- * Returns `undefined` only if the registry lacks `shui:TextFieldEditor` too, which
- * means every field is broken; the caller reports that rather than rendering
- * nothing in silence.
+ * The registry key of the application's own control for a field no SHACL-UI widget
+ * matched. SHACL-UI "deliberately does not define a fallback widget" and leaves the
+ * case to the application; the default registry puts a plain text field here, and a
+ * consumer replaces it through `widgets`.
  */
-export function resolveWidget(field: FieldModel, registry: WidgetRegistry): WidgetEntry | undefined {
-  return registry[field.editorId] ?? registry[Editors.TextField];
+export const UNMATCHED = "urn:metadata-form:unmatched";
+
+/**
+ * The widget for a field, as SHACL-UI selects one: of the widgets the score function
+ * returned, the highest-scoring one this registry implements — a renderer "MUST NOT
+ * select … a widget that it does not implement". An editor the profile declared is
+ * used only if implemented. When no implemented widget is left, or two different
+ * ones share the highest score, `matched` is false and the entry is the
+ * application's {@link UNMATCHED} control; the caller reports the field.
+ */
+export function resolveWidget(
+  field: FieldModel,
+  registry: WidgetRegistry,
+): { entry: WidgetEntry | undefined; matched: boolean } {
+  const unmatched = { entry: registry[UNMATCHED], matched: false };
+  if (field.editorId === undefined) return unmatched;
+  if (registry[field.editorId]) return { entry: registry[field.editorId], matched: true };
+  if (field.editorSource === "declared") return unmatched;
+  const implemented = (field.editors ?? []).filter((e) => registry[e.editor]);
+  if (implemented.length === 0) return unmatched;
+  const top = implemented[0].score;
+  const best = new Set(implemented.filter((e) => e.score === top).map((e) => e.editor));
+  if (best.size !== 1) return unmatched;
+  return { entry: registry[implemented[0].editor], matched: true };
 }
 
 export function stepFor(field: FieldModel): string | undefined {

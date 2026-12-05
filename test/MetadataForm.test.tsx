@@ -206,7 +206,7 @@ describe("useMetadataForm + <MetadataForm>", () => {
           !f.nodeShape &&
           !f.readOnly &&
           f.values.length === 0 &&
-          TEXTBOX.has(f.editorId),
+          f.editorId !== undefined && TEXTBOX.has(f.editorId),
       );
     expect(field).toBeTruthy();
 

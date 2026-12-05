@@ -47,8 +47,6 @@ export const strings: Strings = {
       "Es mostra a títol informatiu. Aquest valor pertany a un recurs relacionat que encara no existeix: completa'l primer i aquest camp es podrà editar.",
     "intermediate-ambiguous":
       "Es mostra a títol informatiu. Aquest valor podria pertànyer a més d'un recurs relacionat, així que no hi ha un únic lloc on desar el canvi.",
-    "disjunction-of-shapes":
-      "Es mostra a títol informatiu. El perfil admet diverses alternatives aquí, i totes descriuen un recurs relacionat amb estructura pròpia, no un valor que es pugui escriure.",
     "unsatisfiable-conjunction":
       "Es mostra a títol informatiu. Diverses regles del perfil s'apliquen a aquest camp i es contradiuen entre elles, així que cap valor no les podria complir totes.",
   },
@@ -65,7 +63,6 @@ export const strings: Strings = {
     addRow: "Afegeix",
     noMatches: "Sense coincidències",
     remove: "Treu",
-    kindOfValue: "{field} — tipus de valor",
     loading: "Carregant…",
     loadFailed: "No s'ha pogut carregar el formulari: {error}",
     group: "Grup {n}",

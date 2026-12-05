@@ -309,12 +309,14 @@ describe("the words of the parts the design system draws", () => {
 });
 
 describe("the default registry", () => {
-  it("has a control for every editor the engine can emit", () => {
+  it("has a control for every editor the engine can emit but rich text", () => {
     // The sixteen editors of the SHACL-UI Editor's Draft. The two that stand for a
     // resource with a shape of its own are drawn as a nested form, not a widget.
+    // Rich text is the one not implemented: a field that can only take it is
+    // reported and drawn with the application default (`UNMATCHED`).
     const nested: string[] = [Editors.Details, Editors.BlankNode];
     const widgets = Object.values(Editors).filter((e) => !nested.includes(e));
     expect(Object.values(Editors)).toHaveLength(16);
-    expect(widgets.filter((e) => !(e in defaultWidgets))).toEqual([]);
+    expect(widgets.filter((e) => !(e in defaultWidgets))).toEqual([Editors.RichText]);
   });
 });

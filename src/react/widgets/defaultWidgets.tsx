@@ -34,6 +34,7 @@ import type {
   WidgetProps,
   WidgetRegistry,
 } from "./widgets.js";
+import { UNMATCHED } from "./widgets.js";
 import { makeDateField } from "./DateField.js";
 import {
   EnumCombobox,
@@ -497,6 +498,9 @@ export const defaultWidgets: WidgetRegistry = {
   // Free text declares the assistance it supports; discrete kinds opt out by
   // being bare widgets. Repeatable free text becomes one tags input.
   [Editors.TextField]: { render: textField("text"), multi: TagsMulti, assist: true },
+  // The application's own control for a field no SHACL-UI widget matched (see
+  // `UNMATCHED`): a plain text field. Replace it through `widgets`.
+  [UNMATCHED]: { render: textField("text"), assist: true },
   [Editors.NumberField]: NumberField,
   [Editors.IRI]: IriField,
   [Editors.DatePicker]: makeDateField(false),
@@ -506,10 +510,8 @@ export const defaultWidgets: WidgetRegistry = {
   // one-line input gets whole values. No `multi`: several paragraphs are several
   // rows, and chips would hide the text that is the point of the field.
   [Editors.TextArea]: { render: Area, assist: true },
-  // No rich-text editor in the design system, so rich text is edited as plain
-  // text. Stated here rather than silently folded into the entry above: the
-  // profile asked for something we do not provide, and that is worth seeing.
-  [Editors.RichText]: { render: Area, assist: true },
+  // No rich-text editor: `shui:RichTextEditor` is not implemented, so a field
+  // that can only take it is reported as unmatched rather than drawn as plain text.
 
   [Editors.TextFieldWithLang]: { render: LangField, assist: true },
   [Editors.TextAreaWithLang]: { render: LangArea, assist: true },

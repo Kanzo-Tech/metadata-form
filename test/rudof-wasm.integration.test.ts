@@ -187,8 +187,9 @@ describe("RudofEngine over the REAL wasm", () => {
   });
 
   it("emits the editor of each kind of value, and where it came from", async () => {
-    // What `emitted` in disjunction.test.tsx reproduces by hand, pinned to the engine.
-    const kinds: [string, string, string][] = [
+    // No fallback: a kind of value the score function has no widget for gets no
+    // editor, which the form reports to the application.
+    const kinds: [string, string | undefined, string | undefined][] = [
       ["sh:datatype xsd:double", Editors.NumberField, "scored"],
       ["sh:datatype xsd:string", Editors.TextField, "scored"],
       ["sh:datatype xsd:date", Editors.DatePicker, "scored"],
@@ -197,9 +198,9 @@ describe("RudofEngine over the REAL wasm", () => {
       ["sh:nodeKind sh:IRI", Editors.IRI, "scored"],
       ["sh:in ( ex:a ex:b )", Editors.EnumSelect, "scored"],
       ["sh:datatype xsd:string ; sh:singleLine false", Editors.TextArea, "scored"],
-      ["sh:datatype xsd:anyURI", Editors.TextField, "fallback"],
-      ["sh:datatype xsd:positiveInteger", Editors.TextField, "fallback"],
-      ["sh:node ex:PersonShape", Editors.Details, "fallback"],
+      ["sh:datatype xsd:anyURI", undefined, undefined],
+      ["sh:datatype xsd:positiveInteger", undefined, undefined],
+      ["sh:node ex:PersonShape", undefined, undefined],
       ["shui:editor shui:RichTextEditor", Editors.RichText, "declared"],
     ];
     const properties = kinds.map(([facts], i) => `sh:property [ sh:path ex:p${i} ; ${facts} ]`).join(" ; ");

@@ -20,6 +20,7 @@ export type { ValidationPanelProps, ValidationPanelLabels } from "./react/valida
 // Widgets — the presentation contract (a theme is a set of these, keyed by editor IRI).
 export { defaultWidgets } from "./react/widgets/defaultWidgets.js";
 export { Editors } from "./form/vocab/shacl-ui.js";
+export { UNMATCHED } from "./react/widgets/widgets.js";
 export type {
   Widget,
   WidgetProps,
@@ -41,7 +42,6 @@ export type {
   ValueSlot,
   FieldConstraints,
   FieldOption,
-  FieldAlternative,
   EditorId,
   ReadOnlyCode,
   ReadOnlyReason,

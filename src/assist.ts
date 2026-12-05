@@ -16,8 +16,6 @@ export interface WidgetOption {
  * `assistUi` from `@kanzo-tech/metadata-form/ai` under the host's own `AssistProvider`.
  */
 export interface FormAssist {
-  /** `classIn` carries every class the value may belong to when an `sh:or`
-   *  allowed more than one; `classIri` is the first of them, so an implementation
-   *  that only reads it keeps working and simply searches one of the alternatives. */
-  search?(args: { classIri: string; classIn?: string[]; query: string; signal?: AbortSignal }): Promise<WidgetOption[]>;
+  /** Instances of `classIri` (the field's `sh:class`) matching the query. */
+  search?(args: { classIri: string; query: string; signal?: AbortSignal }): Promise<WidgetOption[]>;
 }

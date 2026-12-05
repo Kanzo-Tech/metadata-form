@@ -47,8 +47,6 @@ export const strings: Strings = {
       "Se muestra a título informativo. Este valor pertenece a un recurso relacionado que aún no existe: complétalo primero y este campo se podrá editar.",
     "intermediate-ambiguous":
       "Se muestra a título informativo. Este valor podría pertenecer a más de un recurso relacionado, así que no hay un único sitio donde guardar el cambio.",
-    "disjunction-of-shapes":
-      "Se muestra a título informativo. El perfil admite varias alternativas aquí, y todas ellas describen un recurso relacionado con estructura propia, no un valor que se pueda escribir.",
     "unsatisfiable-conjunction":
       "Se muestra a título informativo. Varias reglas del perfil se aplican a este campo y se contradicen entre sí, así que ningún valor podría cumplirlas todas.",
   },
@@ -65,7 +63,6 @@ export const strings: Strings = {
     addRow: "Añadir",
     noMatches: "Sin coincidencias",
     remove: "Quitar",
-    kindOfValue: "{field} — tipo de valor",
     loading: "Cargando…",
     loadFailed: "No se pudo cargar el formulario: {error}",
     group: "Grupo {n}",

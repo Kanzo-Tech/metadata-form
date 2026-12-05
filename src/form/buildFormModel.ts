@@ -5,11 +5,9 @@ import { toTerm } from "./termValue.js";
 import { SH_IRI } from "./vocab/shacl.js";
 import { Editors } from "./vocab/shacl-ui.js";
 import { conjoinByPath } from "./conjunction.js";
-import { nodeDisjunction, planDisjunction, type Disjunction } from "./disjunction.js";
 import { planWrite, resolveCarrier, writesSubjects } from "./writePath.js";
 import type { FieldWrite, StepReader, WriteStep } from "./writePath.js";
 import type {
-  FieldAlternative,
   FieldConstraints,
   FieldModel,
   FieldOption,
@@ -19,13 +17,7 @@ import type {
   ReadOnlyReason,
   ValueSlot,
 } from "./FormModel.js";
-import type {
-  LangString,
-  NodeShapeIR,
-  PropertyShapeIR,
-  ShapeIR,
-  ShapeModel,
-} from "./ShapeIR.js";
+import type { LangString, NodeShapeIR, PropertyShapeIR, ShapeModel } from "./ShapeIR.js";
 
 /** A non-fatal issue surfaced while building the form (instead of failing
  * silently) — e.g. a property dropped for an unsupported path, or a `sh:node`
@@ -37,15 +29,18 @@ export interface Diagnostic {
     | "unsupported-path"
     | "missing-shape"
     | "deactivated-shape"
-    /** One arm of an `sh:or` the field cannot offer, so the control accepts less
-     *  than the profile allows. Never a silent narrowing. */
-    | "unrenderable-alternative"
+    /** No SHACL-UI widget matched the field: the score function returned nothing,
+     *  or the shapes on its path declare different editors. SHACL-UI defines no
+     *  fallback widget and requires the renderer to report this to the
+     *  application, which decides how to show the field. `detail` is the path. */
+    | "no-widget"
     /** Several property shapes on one path became one field, as SHACL's
      *  conjunction says they are. `detail` is the path, the message the count. */
     | "conjoined-property"
-    /** A demand of one of those shapes that the merged control cannot carry
-     *  (two `sh:class`es, two `sh:pattern`s), though a value still satisfies it.
-     *  The validator still checks it; only the widget hint is partial. */
+    /** Facts the shapes on one path disagree on, which the merged field does not
+     *  use: two `sh:class`es or `sh:pattern`s (the validator still checks them;
+     *  only the widget hint is missing), or two names, groups, orders or declared
+     *  editors (SHACL-UI leaves their aggregation unspecified). */
     | "conflicting-constraint"
     /** The conjunction admits no value at all — the field is read-only, and the
      *  contradiction is a defect in the profile. */
@@ -167,17 +162,16 @@ function buildInner(args: InnerArgs, visited: Set<string>): FormModel {
   }
 
   // Every property shape that applies to this focus right now: the node shape's
-  // own, plus the active branch of each conditional (then when the focus
-  // conforms to its condition, else when it doesn't — rudof evaluated conformance
-  // canonically, we only read `satisfied`). They are gathered before any field is
-  // built because they are conjoined by path, and a branch that is active applies
-  // exactly as the node shape's own do.
+  // own, plus those of each shape whose `sh:targetWhere` the focus conforms to —
+  // rudof evaluated conformance, we only read `satisfied`. They are gathered
+  // before any field is built because they are conjoined by path, and a shape
+  // that applies through its target applies exactly as the node shape's own do.
   const active = satisfied.get(focusNode.value) ?? EMPTY_SET;
   const applicable: Applicable[] = shape.properties.map((ps) => ({ ps }));
   for (const cond of shape.conditionals ?? []) {
-    const branch: "then" | "else" = active.has(cond.conditionId) ? "then" : "else";
-    for (const ps of cond[branch]) {
-      applicable.push({ ps, guard: { conditionId: cond.conditionId, branch } });
+    if (!active.has(cond.conditionId)) continue;
+    for (const ps of cond.then) {
+      applicable.push({ ps, guard: { conditionId: cond.conditionId } });
     }
   }
 
@@ -187,8 +181,8 @@ function buildInner(args: InnerArgs, visited: Set<string>): FormModel {
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
-/** A property shape that applies to the focus, with the conditional branch it
- *  came from when it came from one. */
+/** A property shape that applies to the focus, with the condition it applies
+ *  under when it came from a `sh:targetWhere` shape. */
 interface Applicable {
   ps: PropertyShapeIR;
   guard?: FieldModel["guard"];
@@ -240,8 +234,8 @@ function buildFields(
         level: n.kind === "constraint" ? "warning" : "info",
         code: "conflicting-constraint",
         message:
-          `Property shapes on this path disagree on ${n.facet}: kept ${n.kept}, ` +
-          `not carried ${n.dropped.join(", ")}.` +
+          `Property shapes on this path disagree on ${n.facet} (${n.dropped.join(", ")}); ` +
+          `the field uses none of them.` +
           (n.kind === "constraint" ? " The validator still checks all of them." : ""),
         detail: ps.pathKey,
       });
@@ -255,12 +249,12 @@ function buildFields(
       });
     }
     const field = buildField(ps, ctx, visited, cyclic, conjoined.unsatisfiable);
-    // A field is conditional only when *every* shape behind it is, and on the
-    // same branch: a constraint the condition adds to a property the node shape
-    // already has does not make the property conditional.
+    // A field is conditional only when *every* shape behind it is, under the
+    // same condition: a constraint the condition adds to a property the node
+    // shape already has does not make the property conditional.
     const guards = live.filter((a) => a.ps.pathKey === ps.pathKey).map((a) => a.guard);
     const [first] = guards;
-    if (first && guards.every((g) => g?.conditionId === first.conditionId && g.branch === first.branch)) {
+    if (first && guards.every((g) => g?.conditionId === first.conditionId)) {
       field.guard = first;
     }
     fields.push(field);
@@ -363,65 +357,29 @@ function buildField(
     });
   }
 
-  // A `sh:node` whose target is nothing but an `sh:or` is not a sub-form: it is a
-  // value kind the profile named once so it could be reused. Treat its branches
-  // as this property's own, and drop the reference — a nested form for it would
-  // be an empty box, which is what 16 DCAT-AP / HealthDCAT-AP properties get today.
-  const inlined = referenced ? nodeDisjunction(referenced) : undefined;
-  const nestedShape = inlined ? undefined : referenced;
-  const branches: ShapeIR[] = [...(ps.logical.or ?? []), ...(inlined ?? [])];
+  const nestedShape = referenced;
+  const editorId = ps.presentation.editor;
+  if (editorId === undefined) {
+    ctx.onDiagnostic?.({
+      level: "info",
+      code: "no-widget",
+      message: "No SHACL-UI widget matched this property; how it is shown is the application's choice.",
+      detail: ps.pathKey,
+    });
+  }
 
-  // rudof chose the editor, and says where it came from. One it `declared` or
-  // `scored` is a control the property really has. One it took from a branch, or
-  // fell back to, is not: the property says nothing an editor is chosen by, so the
-  // disjunction's alternative is the better answer, and a real sub-form (`sh:node`
-  // that is not just a named disjunction) is a control worth protecting from a
-  // refusal all the same.
-  const { editorSource } = ps.presentation;
-  const ownControl = editorSource === "declared" || editorSource === "scored" || nestedShape !== undefined;
-
-  const disjunction = branches.length
-    ? planDisjunction({
-        branches,
-        own: constraints,
-        fieldId: id,
-        languages: ctx.languages,
-        ownControl,
-      })
-    : undefined;
-  reportDropped(disjunction, ps, ctx);
-
-  // The disjunction is not allowed to overrule a path we already refused: a value
-  // we know where to put but not what to make of it, and a value we know what to
-  // make of but not where to put, are both unwritable, and the path's reason is
-  // the one the user can act on (fill in the intermediate resource).
-  const refused = write !== undefined && disjunction?.kind === "refused";
-  const alternatives = disjunction?.kind === "renderable" ? disjunction.alternatives : undefined;
-  const chosen: FieldAlternative | undefined = refused ? undefined : alternatives?.[0];
-
-  const effective = chosen?.constraints ?? constraints;
-  // The alternative's editor is the engine's for that branch alone: not scored for
-  // the field, so it is reported as a branch's.
-  const fromBranch = chosen !== undefined && !ownControl;
-  const effectiveEditor = fromBranch ? chosen.editorId : ps.presentation.editor;
-
-  const values = projectValues(ps, id, ctx, effectiveEditor, nestedShape, visited, cyclic);
+  const values = projectValues(ps, id, ctx, editorId, nestedShape, visited, cyclic);
   const nestedTypeIri = nestedShape?.instanceClass;
 
-  // Three ways a field can take no input, in the order of what they say. A
+  // Two ways a field can take no input, in the order of what they say. A
   // contradiction between the shapes on this path comes first: it is the only one
   // that no data and no user action can resolve, because no term at all conforms.
-  // Then the path (a value we know what to make of but not where to put), then a
-  // disjunction of structures (a value we know where to put but not what to make
-  // of) — the path's reason wins there because filling in the intermediate is
-  // something the user can actually do.
+  // Then the path (a value we know what to make of but not where to put).
   const code: ReadOnlyCode | undefined = unsatisfiable
     ? "unsatisfiable-conjunction"
     : "reason" in resolved
       ? resolved.reason.code
-      : refused
-        ? "disjunction-of-shapes"
-        : undefined;
+      : undefined;
   const readOnlyReason: ReadOnlyReason | undefined = code
     ? { code, detail: ps.pathKey }
     : undefined;
@@ -434,9 +392,9 @@ function buildField(
     labelLang: langOf(named.picked),
     description,
     descriptionLang: langOf(described),
-    editorId: effectiveEditor,
-    editorSource: fromBranch ? "branch" : editorSource,
-    editors: fromBranch ? undefined : ps.presentation.editors,
+    editorId,
+    editorSource: ps.presentation.editorSource,
+    editors: ps.presentation.editors,
     // A sh:minCount makes a field required only when breaking it is a violation.
     // With sh:severity sh:Warning (or sh:Info) the value is recommended: the data
     // conforms without it, so the field takes no required mark.
@@ -446,11 +404,7 @@ function buildField(
     maxCount,
     order: ps.presentation.order ?? Number.MAX_SAFE_INTEGER,
     groupId: ps.presentation.groupId ?? DEFAULT_GROUP,
-    constraints: effective,
-    // Only a disjunction that left more than one KIND of value open is a choice
-    // the user has to make; one that resolved to a single editor is already folded
-    // into `constraints` and would be a picker with one entry.
-    alternatives: alternatives && alternatives.length > 1 ? alternatives : undefined,
+    constraints,
     write: readOnlyReason ? undefined : write,
     readOnly: readOnlyReason ? true : undefined,
     readOnlyReason,
@@ -458,25 +412,6 @@ function buildField(
     nestedTypeIri,
     values,
   };
-}
-
-/** Report every arm of a disjunction the field could not offer. A control that
- *  accepts less than the profile allows is sound — `sh:or` only narrows — but it
- *  is never something to do quietly. */
-function reportDropped(
-  disjunction: Disjunction | undefined,
-  ps: PropertyShapeIR,
-  ctx: FieldCtx,
-): void {
-  for (const d of disjunction?.dropped ?? []) {
-    if (d.code === "no-kind") continue; // it ruled nothing out; nothing was lost
-    ctx.onDiagnostic?.({
-      level: "info",
-      code: "unrenderable-alternative",
-      message: `sh:or alternative ${d.index + 1} is not offered: ${d.why}.`,
-      detail: d.id ?? ps.id ?? ps.pathKey,
-    });
-  }
 }
 
 /**
@@ -553,7 +488,7 @@ function projectValues(
   ps: PropertyShapeIR,
   id: string,
   ctx: FieldCtx,
-  editor: string,
+  editor: string | undefined,
   nestedShape: NodeShapeIR | undefined,
   visited: Set<string>,
   cyclic: boolean,

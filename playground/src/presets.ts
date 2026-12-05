@@ -30,11 +30,11 @@ const PAPER_MAPPING_OPTIONS: PermalinkOptions = { validateOn: "change", rootShap
  *  here, so there is one runtime representation (a `PermalinkState`) for both. */
 const PAPER_TARGET_WHERE: ShapeExample = {
   id: "paper-target-where",
-  label: "The same condition with sh:targetWhere",
+  label: "A conditional field",
   presets: [
     {
       id: "listing",
-      label: "Dataset with structured data",
+      label: "Listing 1: a dataset with structured data",
       state: {
         exampleId: "paper-target-where",
         shapesText: paperTargetWhereShapes,
@@ -46,13 +46,14 @@ const PAPER_TARGET_WHERE: ShapeExample = {
 };
 
 export const EXAMPLES: ShapeExample[] = [
+  PAPER_TARGET_WHERE,
   {
     id: "paper-conditional",
-    label: "A conditional field",
+    label: "The same condition with sh:or (validated, no conditional field)",
     presets: [
       {
         id: "listing-1",
-        label: "Listing 1: a dataset with structured data",
+        label: "A dataset with structured data",
         state: {
           exampleId: "paper-conditional",
           shapesText: paperConditionalShapes,
@@ -62,7 +63,6 @@ export const EXAMPLES: ShapeExample[] = [
       },
     ],
   },
-  PAPER_TARGET_WHERE,
   {
     id: "paper-mapping",
     label: "From shapes to fields",

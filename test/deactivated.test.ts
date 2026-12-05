@@ -34,7 +34,7 @@ function prop(pathIri: string, opts: Partial<PropertyShapeIR> = {}): PropertySha
     cardinality: {},
     value: {},
     logical: {},
-    presentation: { names: [{ value: pathIri.split(/[#/]/).pop()!, language: "" }], descriptions: [], editor: Editors.TextField, editorSource: "fallback" },
+    presentation: { names: [{ value: pathIri.split(/[#/]/).pop()!, language: "" }], descriptions: [], editor: Editors.TextField, editorSource: "scored" },
     components: [],
     ...opts,
   };

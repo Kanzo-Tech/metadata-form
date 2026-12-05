@@ -30,11 +30,8 @@ export function fieldContext(field: FieldModel, limits: Partial<ContextLimits> =
   const lines: string[] = [];
   if (field.description) lines.push(`Description: ${field.description}`);
 
-  const kind = c.datatype ?? c.nodeKind ?? (c.classIn ?? (c.classIri ? [c.classIri] : [])).join(" | ");
+  const kind = c.datatype ?? c.nodeKind ?? (c.classIri ?? "");
   if (kind) lines.push(`Value type: ${localName(kind)}`);
-  if (field.alternatives) {
-    lines.push(`Alternatives: ${field.alternatives.map((a) => a.label).join(" | ")}`);
-  }
   if (c.options?.length) {
     const shown = c.options.slice(0, maxOptions).map((o) => o.label ?? o.value.value);
     const more = c.options.length - shown.length;

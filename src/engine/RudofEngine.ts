@@ -8,7 +8,6 @@ import type { Severity, ValidationResult } from "../form/validation.js";
 import type { RudofLoader, RudofResult, RudofSession, ShapeModelJson } from "./abi.js";
 
 const TURTLE = "text/turtle";
-const SH_OR = "http://www.w3.org/ns/shacl#OrConstraintComponent";
 const RDF_TYPE = namedNode(rdf("type").value);
 const SH_SEVERITY = "http://www.w3.org/ns/shacl#severity";
 
@@ -39,7 +38,7 @@ function toValidationResult(r: RudofResult): ValidationResult {
  */
 function annotateSeverities(json: ShapeModelJson): void {
   for (const shape of json.nodeShapes) {
-    const conditional = (shape.conditionals ?? []).flatMap((c) => [...c.then, ...c.else]);
+    const conditional = (shape.conditionals ?? []).flatMap((c) => c.then);
     for (const ps of [...shape.properties, ...conditional]) {
       const value = ps.components.find((c) => c.iri === SH_SEVERITY)?.params.get("value")?.[0]?.value;
       if (value) ps.severity = mapSeverity(value);
@@ -274,21 +273,15 @@ export class RudofEngine {
    *
    * Duplicates are possible in principle (the outer rollup plus the inner cause);
    * `computeFormReport` is where the `sh:node` rollup is dropped, since only there
-   * is it known whether anything nested actually reported. The pathless `sh:or`
-   * result of a conditional is dropped here instead, because only here is it known
-   * which results came from the branch: a `branchOf` node that reported something
-   * makes the parent's node-level `sh:or` result for that focus redundant.
+   * is it known whether anything nested actually reported.
    */
   async validateTree(nodes: readonly ProjectedNode[]): Promise<ValidationResult[]> {
     await this.ready();
     const out: ValidationResult[] = [];
-    const branched = new Set<string>();
-    for (const { focus, shapeId, branchOf } of nodes) {
-      const results = this.s.validateFocus(toTermValue(focus), shapeId).results.map(toValidationResult);
-      if (branchOf && results.length > 0) branched.add(focus.value);
-      out.push(...results);
+    for (const { focus, shapeId } of nodes) {
+      out.push(...this.s.validateFocus(toTermValue(focus), shapeId).results.map(toValidationResult));
     }
-    return out.filter((r) => !(r.constraint === SH_OR && !r.pathKey && branched.has(r.focusNode.value)));
+    return out;
   }
 
   /** Evaluate every property path of a shape for a focus node against the graph. */
