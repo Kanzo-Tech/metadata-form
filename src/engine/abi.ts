@@ -32,18 +32,17 @@ export interface RudofQuad {
 
 export interface RudofResult {
   focusNode: TermValue;
-  path?: TermValue;
-  /** The path as its canonical key, for every path kind — `path` above carries
-   *  a predicate only, so an inverse or alternative used to arrive with no path
-   *  at all and its error was filed at node level. Produced by the same
-   *  serialiser that keys the projected fields; see `shapes::path_key`. */
+  resultPath?: TermValue;
+  /** The path as its canonical key, for every path kind — `resultPath` carries a
+   *  predicate only. Produced by the same serialiser that keys the projected
+   *  fields; see `shapes::path_key`. */
   pathKey?: string;
   value?: TermValue;
   /** Lang-tagged messages. The shape's own `sh:message` literals, copied exactly;
    *  when it has none, the engine's default wording, one message per language of its
    *  catalog. The TS side picks the best by locale. */
-  message: LangString[];
-  severity?: string;
+  resultMessage: LangString[];
+  resultSeverity: string;
   sourceConstraintComponent?: string;
 }
 

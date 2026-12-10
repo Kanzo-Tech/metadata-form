@@ -26,11 +26,11 @@ function toValidationResult(r: RudofResult, authored: ReadonlySet<string>): Vali
     focusNode: toTerm(r.focusNode),
     pathKey: r.pathKey,
     // Keep every lang-tagged message; the locale-aware pick is `messageOf`.
-    messages: r.message,
+    messages: r.resultMessage,
     // The shape's own words or the engine's: rudof hands both over the same way, and
     // only the shapes document tells them apart.
-    authored: r.message.some((m) => authored.has(said(m))),
-    severity: mapSeverity(r.severity),
+    authored: r.resultMessage.some((m) => authored.has(said(m))),
+    severity: mapSeverity(r.resultSeverity),
     constraint: r.sourceConstraintComponent,
     value: r.value ? toTerm(r.value) : undefined,
   };

@@ -266,7 +266,7 @@ selector offers exactly these, so it follows a shape edited live.
 
 **Adding a language** is supplying data, with no code change: triples for the messages
 (`messages: "@prefix sh: <http://www.w3.org/ns/shacl#> . sh:MinCountConstraintComponent sh:message \"Ce champ est obligatoire\"@fr ."`,
-handed to the engine's `Session.loadMessages`; later documents win per component and language,
+handed to the engine's `Shapes.loadMessages`; later documents win per component and language,
 so the same option re-words a built-in message) and a table for the strings
 (`strings: { fr: { chrome: { yes: "Oui", no: "Non" } } }`; a table may be partial and what it
 leaves out stays English). The same `strings` option re-words English itself (`{ en: { … } }`).

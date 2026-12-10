@@ -18,10 +18,10 @@ out of the headline tables. See each one's note for the evidence.
 
 | Profile | Node shapes | Property shapes | Groups | Labelled | Fields | Typed widget | Nested form | Plain-text floor | Read-only | No widget | **Zero-code control** | Declared | Scored |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DCAT-AP 3.0.1 (SEMIC) | 91 | 298 | 0 | 0 (0.0%) | 297 | 110 | 33 | 23 | 0 | 131 | **48.1%** | 0 | 158 |
-| HealthDCAT-AP Release 5 (European Commission) | 52 | 139 | 0 | 0 (0.0%) | 134 | 56 | 34 | 14 | 0 | 30 | **67.2%** | 0 | 94 |
+| DCAT-AP 3.0.1 (SEMIC) | 91 | 298 | 0 | 0 (0.0%) | 297 | 107 | 36 | 23 | 0 | 131 | **48.1%** | 0 | 158 |
+| HealthDCAT-AP Release 5 (European Commission) | 52 | 139 | 0 | 0 (0.0%) | 134 | 54 | 36 | 14 | 0 | 30 | **67.2%** | 0 | 94 |
 | Health-RI Core (HealthDCAT-AP national implementation) | 14 | 143 | 0 | 143 (100.0%) | 143 | 93 | 23 | 25 | 0 | 2 | **81.1%** | 0 | 118 |
-| DCAT-AP.de 2.0 (national extension, Germany) | 29 | 121 | 0 | 0 (0.0%) | 104 | 46 | 2 | 3 | 0 | 53 | **46.2%** | 0 | 49 |
+| DCAT-AP.de 2.0 (national extension, Germany) | 29 | 121 | 0 | 0 (0.0%) | 104 | 45 | 3 | 3 | 0 | 53 | **46.2%** | 0 | 49 |
 | FAIR Data Point (FAIRDataTeam reference implementation) | 13 | 37 | 0 | 1 (2.7%) | 37 | 22 | 7 | 8 | 0 | 0 | **78.4%** | 0 | 30 |
 | SPHN 2026.1 (Swiss Personalized Health Network) | 1744 | 1246 | 0 | 0 (0.0%) | 1246 | 913 | 0 | 82 | 71 | 180 | **73.3%** | 0 | 1035 |
 | Bioschemas profiles v20250219 | 32 | 643 | 0 | 0 (0.0%) | 641 | 0 | 0 | 0 | 0 | 641 | **0.0%** | 0 | 0 |
@@ -71,7 +71,7 @@ shape style, and comparing against it would measure that, not adoption.
 |---|---|---:|---:|---:|---:|
 | DCAT-AP 3.0.1 | `dcat-ap-3` | 131 | 88 | 0 | **67.2%** |
 | HealthDCAT-AP Release 5 | `healthdcat-ap` | 83 | 32 | 8 | **48.2%** |
-| DCAT-AP as vendored by Health-RI | `dcat-ap-3` | 109 | 66 | 6 | **66.1%** |
+| DCAT-AP as vendored by Health-RI | dcat-ap-3 | **parse failed** | — | — | — |
 | Health-RI FAIR Data Point shapes | `health-ri-core` | 143 | 93 | 23 | **81.1%** |
 
 A variant is a second encoding or a re-serialisation of a profile already
@@ -188,7 +188,7 @@ same problem:
 - property shapes: 298; property groups: 0
 - carrying sh:name: 0 (0.0%); sh:description: 27 (9.1%)
 - conditionals stated as an implication (`sh:or ( [ sh:not C ] T )`): 0 in the source, 0 reported by the engine
-- editor resolution: 0 from a declared `shui:editor`, 264 chosen by the engine, 0 declared but unregistered (rendered as a text field)
+- editor resolution: 0 from a declared `shui:editor`, 261 chosen by the engine, 0 declared but unregistered (rendered as a text field)
 - editor source: declared=0, scored=158, none=139
 
 **Editors resolved:** (none)=139, InstancesSelectEditor=80, IRIEditor=46, TextFieldEditor=25, AutoCompleteEditor=4, NumberFieldEditor=3
@@ -215,7 +215,7 @@ same problem:
 | File | Node shapes | Fields | Typed | Nested | Plain text | Read-only | Zero-code |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `deprecateduris.ttl` | 5 | 8 | 1 | 1 | 0 | 0 | 25.0% |
-| `mdr-vocabularies.shape.ttl` | 28 | 42 | 18 | 24 | 0 | 0 | 100.0% |
+| `mdr-vocabularies.shape.ttl` | 28 | 42 | 15 | 27 | 0 | 0 | 100.0% |
 | `range.ttl` | 15 | 82 | 80 | 2 | 0 | 0 | 100.0% |
 | `shapes.ttl` | 25 | 130 | 10 | 8 | 23 | 0 | 13.8% |
 | `shapes_recommended.ttl` | 19 | 36 | 0 | 0 | 0 | 0 | 0.0% |
@@ -235,7 +235,7 @@ same problem:
 - property shapes: 139; property groups: 0
 - carrying sh:name: 0 (0.0%); sh:description: 6 (4.3%)
 - conditionals stated as an implication (`sh:or ( [ sh:not C ] T )`): 0 in the source, 0 reported by the engine
-- editor resolution: 0 from a declared `shui:editor`, 100 chosen by the engine, 0 declared but unregistered (rendered as a text field)
+- editor resolution: 0 from a declared `shui:editor`, 98 chosen by the engine, 0 declared but unregistered (rendered as a text field)
 - editor source: declared=0, scored=94, none=40
 
 **Editors resolved:** IRIEditor=51, (none)=40, InstancesSelectEditor=16, TextFieldEditor=14, AutoCompleteEditor=9, NumberFieldEditor=4
@@ -264,7 +264,7 @@ same problem:
 | `public-shapes.ttl` | 13 | 53 | 20 | 8 | 14 | 0 | 52.8% |
 | `public-shapes_recommended.ttl` | 1 | 18 | 0 | 0 | 0 | 0 | 0.0% |
 | `range.ttl` | 3 | 13 | 12 | 0 | 0 | 0 | 92.3% |
-| `mdr-vocabularies.shape.ttl` | 35 | 50 | 24 | 26 | 0 | 0 | 100.0% |
+| `mdr-vocabularies.shape.ttl` | 35 | 50 | 22 | 28 | 0 | 0 | 100.0% |
 
 **Cannot render:**
 
@@ -336,7 +336,7 @@ same problem:
 - property shapes: 121; property groups: 0
 - carrying sh:name: 0 (0.0%); sh:description: 1 (0.8%)
 - conditionals stated as an implication (`sh:or ( [ sh:not C ] T )`): 0 in the source, 0 reported by the engine
-- editor resolution: 0 from a declared `shui:editor`, 102 chosen by the engine, 0 declared but unregistered (rendered as a text field)
+- editor resolution: 0 from a declared `shui:editor`, 101 chosen by the engine, 0 declared but unregistered (rendered as a text field)
 - editor source: declared=0, scored=49, none=55
 
 **Editors resolved:** (none)=55, InstancesSelectEditor=27, IRIEditor=19, TextFieldEditor=3
@@ -362,7 +362,7 @@ same problem:
 
 | File | Node shapes | Fields | Typed | Nested | Plain text | Read-only | Zero-code |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `dcat-ap-spec-german-additions.ttl` | 17 | 70 | 40 | 2 | 3 | 0 | 60.0% |
+| `dcat-ap-spec-german-additions.ttl` | 17 | 70 | 39 | 3 | 3 | 0 | 60.0% |
 | `dcat-ap-spec-german-messages.ttl` | 0 | 0 | 0 | 0 | 0 | 0 | — |
 | `dcat-ap-konventionen.ttl` | 8 | 27 | 6 | 0 | 0 | 0 | 22.2% |
 | `dcat-ap-de-deprecated.ttl` | 4 | 7 | 0 | 0 | 0 | 0 | 0.0% |
@@ -717,38 +717,16 @@ same problem:
 > Health-RI's in-tree copy of DCAT-AP. Was the coverage experiment's 'DCAT-AP' row until the upstream SEMIC release was vendored; demoted to a variant so DCAT-AP is counted once. Kept because the drift between a vendored copy and its upstream is itself worth a sentence.
 
 - source: 1 file(s), 698 lines, 20 kB
-- node shapes: 21 (14 carry property shapes)
-- property shapes: 109; property groups: 0
-- carrying sh:name: 0 (0.0%); sh:description: 0 (0.0%)
-- conditionals stated as an implication (`sh:or ( [ sh:not C ] T )`): 0 in the source, 0 reported by the engine
-- editor resolution: 0 from a declared `shui:editor`, 103 chosen by the engine, 0 declared but unregistered (rendered as a text field)
-- editor source: declared=0, scored=86, none=23
 
-**Editors resolved:** InstancesSelectEditor=63, (none)=23, TextFieldEditor=20, NumberFieldEditor=3
+**Did not parse. This is a result, not an exclusion.**
 
-**SHACL parameters present:** path=109, severity=109, class=63, maxCount=47, nodeKind=27, minCount=18, node=6, datatype=5, shape=5, dateTime=1, hasValue=1
+```
+Both branches of OR combinator failed. First: NOT combinator failed: parser unexpectedly succeeded with value: {NamedNode(NamedNode { iri: "http://www.w3.org/ns/dcat#hadRole" })}, Second: Parse failed: Unknown NodeKind, found: http://data.europa.eu/r5r#DcatResource_Shape
+```
 
-**Diagnostics:** no-widget=23
+Re-parsed file by file to locate the cause:
 
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/elements/1.1/isReferencedBy
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/relation
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://spdx.org/rdf/terms#algorithm
-- [no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://spdx.org/rdf/terms#checksumValue
-
-**Cannot render:**
-
-- `sh:shape` ×5 (unrendered) — Not a SHACL 1.2 term at all — a leftover from a pre-REC draft, still shipped by DCAT-AP 3.0.1. It is recorded and ignored.
-- `sh:or` ×2 (dropped) — Read by buildFormModel through planDisjunction: branches that constrain the value itself (datatype, nodeKind, class, in) become the field's alternatives; a branch about the value's own structure is not offered and is reported as an `unrenderable-alternative` diagnostic. The same term also carries the Core conditional, `sh:or ( [ sh:not C ] T )`.
-- `sh:dateTime` ×1 (unrendered) — Not in the construct ledger — unclassified, and therefore unread by the form layer.
-- `sh:hasValue` ×1 (carried) — Seeds a new instance's graph (RudofEngine.seedIntoBackend) and reaches FieldConstraints, but no widget reads it: a property pinned to one value still renders as a free input the user can change (the validator then reports it).
+- **FAILED** `evaluation/coverage/data/health-ri/src/Formalisation(shacl)/Core/ReusedCommunityStandards/dcatap.shapes.ttl` — Both branches of OR combinator failed. First: NOT combinator failed: parser unexpectedly succeeded with value: {NamedNode(NamedNode { iri: "http://www.w3.org/ns/dcat#hadRole" })}, Second: Parse failed: Unknown NodeKind, found: http://data.europa.eu/r5r#DcatResource_Shape
 
 ## Health-RI FAIR Data Point shapes *(variant of `health-ri-core` — excluded from headline)*
 

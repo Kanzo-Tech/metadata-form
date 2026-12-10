@@ -13,7 +13,8 @@ import { buildFormModel } from "@/form/buildFormModel.js";
 import { projectTree } from "@/engine/projectTree.js";
 import { allFields } from "@/form/FormModel.js";
 import { Editors } from "@/form/vocab/shacl-ui.js";
-import type { RudofModule, RudofSession } from "@/engine/abi.js";
+import type { RudofModule } from "@/engine/abi.js";
+import { rudofModule } from "@/engine/loader.js";
 import type { ProjectedForm } from "@/form/ShapeIR.js";
 import { healthDcatApShapes, healthDcatApRootShape, healthDcatApSampleData } from "@examples/health-dcat-ap/index.js";
 
@@ -57,7 +58,7 @@ describe("RudofEngine over the REAL wasm", () => {
   beforeAll(async () => {
     const mod = await import("@kanzo-tech/rudof-wasm");
     await mod.default({ module_or_path: readFileSync(join(wasmDir, "rudof_wasm_bg.wasm")) } as never);
-    wasmModule = { newSession: () => new mod.Session() as unknown as RudofSession };
+    wasmModule = rudofModule(mod);
     engine = new RudofEngine(async () => wasmModule);
     await engine.ready();
   });

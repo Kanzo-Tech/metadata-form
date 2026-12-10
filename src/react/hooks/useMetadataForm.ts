@@ -40,7 +40,7 @@ export interface UseMetadataFormOptions {
    *  `<constraint component> sh:message "…"@lang` triples with `{$param}`
    *  templates — how a language is added, or a built-in wording changed. The engine
    *  carries English, Spanish and Catalan; these are handed to it as they are
-   *  (`Session.loadMessages`), and the later document wins per component and
+   *  (`Shapes.loadMessages`), and the later document wins per component and
    *  language. */
   messages?: string | readonly string[];
   /** When the form validates: after every change (`"change"`, once the edit has

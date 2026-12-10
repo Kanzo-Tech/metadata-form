@@ -49,15 +49,15 @@
           "scored": 158
         },
         "fields": 297,
-        "inferred": 264,
-        "nested": 33,
+        "inferred": 261,
+        "nested": 36,
         "noWidget": 131,
         "plainTextFallback": 23,
         "readOnly": 0,
         "shapesBuilt": 91,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 110
+        "typedWidget": 107
       },
       "gaps": [
         {
@@ -140,11 +140,11 @@
         {
           "fields": 42,
           "file": "mdr-vocabularies.shape.ttl",
-          "nested": 24,
+          "nested": 27,
           "nodeShapes": 28,
           "plain": 0,
           "readOnly": 0,
-          "typed": 18
+          "typed": 15
         },
         {
           "fields": 82,
@@ -233,15 +233,15 @@
           "scored": 94
         },
         "fields": 134,
-        "inferred": 100,
-        "nested": 34,
+        "inferred": 98,
+        "nested": 36,
         "noWidget": 30,
         "plainTextFallback": 14,
         "readOnly": 0,
         "shapesBuilt": 52,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 56
+        "typedWidget": 54
       },
       "gaps": [
         {
@@ -335,11 +335,11 @@
         {
           "fields": 50,
           "file": "mdr-vocabularies.shape.ttl",
-          "nested": 26,
+          "nested": 28,
           "nodeShapes": 35,
           "plain": 0,
           "readOnly": 0,
-          "typed": 24
+          "typed": 22
         }
       ],
       "source": {
@@ -681,15 +681,15 @@
           "scored": 49
         },
         "fields": 104,
-        "inferred": 102,
-        "nested": 2,
+        "inferred": 101,
+        "nested": 3,
         "noWidget": 53,
         "plainTextFallback": 3,
         "readOnly": 0,
         "shapesBuilt": 29,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 46
+        "typedWidget": 45
       },
       "gaps": [
         {
@@ -793,11 +793,11 @@
         {
           "fields": 70,
           "file": "dcat-ap-spec-german-additions.ttl",
-          "nested": 2,
+          "nested": 3,
           "nodeShapes": 17,
           "plain": 3,
           "readOnly": 0,
-          "typed": 40
+          "typed": 39
         },
         {
           "fields": 0,
@@ -2107,116 +2107,53 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {
-          "no-widget": 23
-        },
-        "diagnosticSamples": [
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/elements/1.1/isReferencedBy",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/relation",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://spdx.org/rdf/terms#algorithm",
-          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://spdx.org/rdf/terms#checksumValue"
-        ],
+        "diagnostics": {},
+        "diagnosticSamples": [],
         "duplicatePath": 0,
-        "editorIds": {
-          "(none)": 23,
-          "InstancesSelectEditor": 63,
-          "NumberFieldEditor": 3,
-          "TextFieldEditor": 20
-        },
+        "editorIds": {},
         "editorSources": {
           "declared": 0,
-          "none": 23,
-          "scored": 86
+          "none": 0,
+          "scored": 0
         },
-        "fields": 109,
-        "inferred": 103,
-        "nested": 6,
-        "noWidget": 17,
-        "plainTextFallback": 20,
+        "fields": 0,
+        "inferred": 0,
+        "nested": 0,
+        "noWidget": 0,
+        "plainTextFallback": 0,
         "readOnly": 0,
-        "shapesBuilt": 21,
+        "shapesBuilt": 0,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 66
+        "typedWidget": 0
       },
-      "gaps": [
-        {
-          "count": 5,
-          "kind": "unrendered",
-          "term": "sh:shape",
-          "why": "Not a SHACL 1.2 term at all — a leftover from a pre-REC draft, still shipped by DCAT-AP 3.0.1. It is recorded and ignored."
-        },
-        {
-          "count": 2,
-          "kind": "dropped",
-          "term": "sh:or",
-          "why": "Read by buildFormModel through planDisjunction: branches that constrain the value itself (datatype, nodeKind, class, in) become the field's alternatives; a branch about the value's own structure is not offered and is reported as an `unrenderable-alternative` diagnostic. The same term also carries the Core conditional, `sh:or ( [ sh:not C ] T )`."
-        },
-        {
-          "count": 1,
-          "kind": "unrendered",
-          "term": "sh:dateTime",
-          "why": "Not in the construct ledger — unclassified, and therefore unread by the form layer."
-        },
-        {
-          "count": 1,
-          "kind": "carried",
-          "term": "sh:hasValue",
-          "why": "Seeds a new instance's graph (RudofEngine.seedIntoBackend) and reaches FieldConstraints, but no widget reads it: a property pinned to one value still renders as a free input the user can change (the validator then reports it)."
-        }
-      ],
+      "gaps": [],
       "id": "dcat-ap-vendored",
       "ir": {
-        "components": {
-          "ClassConstraintComponent": 63,
-          "DatatypeConstraintComponent": 5,
-          "HasValueConstraintComponent": 1,
-          "MaxCountConstraintComponent": 47,
-          "MinCountConstraintComponent": 18,
-          "NodeConstraintComponent": 6,
-          "NodeKindConstraintComponent": 27
-        },
+        "components": {},
         "conditionals": 0,
         "described": 0,
-        "editors": {
-          "InstancesSelectEditor": 63,
-          "NumberFieldEditor": 3,
-          "TextFieldEditor": 20
-        },
+        "editors": {},
         "groups": 0,
         "named": 0,
-        "nodeShapes": 21,
-        "nodeShapesWithProperties": 14,
-        "parameters": {
-          "class": 63,
-          "datatype": 5,
-          "dateTime": 1,
-          "hasValue": 1,
-          "maxCount": 47,
-          "minCount": 18,
-          "node": 6,
-          "nodeKind": 27,
-          "path": 109,
-          "severity": 109,
-          "shape": 5
-        },
-        "pathKinds": {
-          "predicate": 109
-        },
-        "propertyShapes": 109
+        "nodeShapes": 0,
+        "nodeShapesWithProperties": 0,
+        "parameters": {},
+        "pathKinds": {},
+        "propertyShapes": 0
       },
       "label": "DCAT-AP as vendored by Health-RI",
       "note": "Health-RI's in-tree copy of DCAT-AP. Was the coverage experiment's 'DCAT-AP' row until the upstream SEMIC release was vendored; demoted to a variant so DCAT-AP is counted once. Kept because the drift between a vendored copy and its upstream is itself worth a sentence.",
       "origin": "external",
-      "parsed": true,
+      "parsed": false,
+      "parseError": "Both branches of OR combinator failed. First: NOT combinator failed: parser unexpectedly succeeded with value: {NamedNode(NamedNode { iri: \"http://www.w3.org/ns/dcat#hadRole\" })}, Second: Parse failed: Unknown NodeKind, found: http://data.europa.eu/r5r#DcatResource_Shape",
+      "parseIsolation": [
+        {
+          "error": "Both branches of OR combinator failed. First: NOT combinator failed: parser unexpectedly succeeded with value: {NamedNode(NamedNode { iri: \"http://www.w3.org/ns/dcat#hadRole\" })}, Second: Parse failed: Unknown NodeKind, found: http://data.europa.eu/r5r#DcatResource_Shape",
+          "file": "evaluation/coverage/data/health-ri/src/Formalisation(shacl)/Core/ReusedCommunityStandards/dcatap.shapes.ttl",
+          "ok": false
+        }
+      ],
       "source": {
         "conditionals": 0,
         "dashEditor": 0,
