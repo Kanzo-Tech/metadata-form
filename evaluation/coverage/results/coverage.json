@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-30",
+  "generated": "2026-12-10",
   "n": 11,
   "nExternal": 9,
   "results": [
@@ -17,38 +17,47 @@
         "degradedToFallback": 0,
         "diagnostics": {
           "conflicting-constraint": 2,
-          "conjoined-property": 1
+          "conjoined-property": 1,
+          "no-widget": 139
         },
         "diagnosticSamples": [
-          "[conflicting-constraint] Property shapes on this path disagree on sh:description: kept A non EU managed concept is used to indicate the status of the distribution. If no corresponding can be found inform the maintainer of the adms:status codelist., not carried The codelist of adms:status has changed from DCAT-AP 2.1 to DCAT-AP 3.0.0. — http://www.w3.org/ns/adms#status",
-          "[conflicting-constraint] Property shapes on this path disagree on sh:node: kept http://data.europa.eu/r5r#StatusRestriction, not carried http://data.europa.eu/r5r#StatusRestrictionADMS. The validator still checks all of them. — http://www.w3.org/ns/adms#status",
-          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://www.w3.org/ns/adms#status"
+          "[conflicting-constraint] Property shapes on this path disagree on sh:description (A non EU managed concept is used to indicate the status of the distribution. If no corresponding can be found inform the maintainer of the adms:status codelist., The codelist of adms:status has changed from DCAT-AP 2.1 to DCAT-AP 3.0.0); the field uses none of them. — http://www.w3.org/ns/adms#status",
+          "[conflicting-constraint] Property shapes on this path disagree on sh:node (http://data.europa.eu/r5r#StatusRestriction, http://data.europa.eu/r5r#StatusRestrictionADMS); the field uses none of them. The validator still checks all of them. — http://www.w3.org/ns/adms#status",
+          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://www.w3.org/ns/adms#status",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — ^http://www.w3.org/ns/dcat#inSeries",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://data.europa.eu/r5r/availability",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://data.europa.eu/r5r/availability",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/accessRights",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/accessRights",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/accrualPeriodicity",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/accrualPeriodicity",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/conformsTo",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/conformsTo"
         ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 139,
           "AutoCompleteEditor": 4,
-          "DatePickerEditor": 5,
-          "InstancesSelectEditor": 83,
+          "InstancesSelectEditor": 80,
           "IRIEditor": 46,
           "NumberFieldEditor": 3,
-          "TextFieldEditor": 156
+          "TextFieldEditor": 25
         },
         "editorSources": {
-          "branch": 8,
           "declared": 0,
-          "fallback": 131,
+          "none": 139,
           "scored": 158
         },
         "fields": 297,
-        "inferred": 273,
-        "nested": 24,
-        "noWidget": 0,
-        "plainTextFallback": 156,
+        "inferred": 264,
+        "nested": 33,
+        "noWidget": 131,
+        "plainTextFallback": 23,
         "readOnly": 0,
         "shapesBuilt": 91,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 117
+        "typedWidget": 110
       },
       "gaps": [
         {
@@ -85,11 +94,10 @@
         "described": 27,
         "editors": {
           "AutoCompleteEditor": 4,
-          "DetailsEditor": 8,
           "InstancesSelectEditor": 80,
           "IRIEditor": 47,
           "NumberFieldEditor": 3,
-          "TextFieldEditor": 156
+          "TextFieldEditor": 25
         },
         "groups": 0,
         "named": 0,
@@ -125,7 +133,7 @@
           "file": "deprecateduris.ttl",
           "nested": 1,
           "nodeShapes": 5,
-          "plain": 6,
+          "plain": 0,
           "readOnly": 0,
           "typed": 1
         },
@@ -141,27 +149,27 @@
         {
           "fields": 82,
           "file": "range.ttl",
-          "nested": 0,
+          "nested": 2,
           "nodeShapes": 15,
           "plain": 0,
           "readOnly": 0,
-          "typed": 82
+          "typed": 80
         },
         {
           "fields": 130,
           "file": "shapes.ttl",
-          "nested": 0,
+          "nested": 8,
           "nodeShapes": 25,
-          "plain": 114,
+          "plain": 23,
           "readOnly": 0,
-          "typed": 16
+          "typed": 10
         },
         {
           "fields": 36,
           "file": "shapes_recommended.ttl",
           "nested": 0,
           "nodeShapes": 19,
-          "plain": 36,
+          "plain": 0,
           "readOnly": 0,
           "typed": 0
         }
@@ -193,35 +201,42 @@
         "complexPathFields": 2,
         "degradedToFallback": 0,
         "diagnostics": {
-          "conjoined-property": 5
+          "conjoined-property": 5,
+          "no-widget": 40
         },
         "diagnosticSamples": [
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://data.europa.eu/930/custodian",
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://healthdataportal.eu/ns/health#hdab",
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://purl.org/dc/terms/publisher",
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://www.w3.org/ns/csvw#column",
-          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://www.w3.org/ns/dcat#theme"
+          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://www.w3.org/ns/dcat#theme",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://data.europa.eu/m8g/email|http://data.europa.eu/m8g/contactPage)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://www.w3.org/2006/vcard/ns#hasURL|http://www.w3.org/2006/vcard/ns#hasEmail)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://data.europa.eu/930/custodian",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://data.europa.eu/930/custodian",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#analytics",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#analytics",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#hasCodeValues"
         ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 40,
           "AutoCompleteEditor": 9,
-          "DetailsEditor": 10,
           "InstancesSelectEditor": 16,
           "IRIEditor": 51,
           "NumberFieldEditor": 4,
-          "TextFieldEditor": 44
+          "TextFieldEditor": 14
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 40,
+          "none": 40,
           "scored": 94
         },
         "fields": 134,
         "inferred": 100,
         "nested": 34,
-        "noWidget": 0,
-        "plainTextFallback": 44,
+        "noWidget": 30,
+        "plainTextFallback": 14,
         "readOnly": 0,
         "shapesBuilt": 52,
         "shapesFailed": [],
@@ -257,11 +272,10 @@
         "described": 6,
         "editors": {
           "AutoCompleteEditor": 9,
-          "DetailsEditor": 10,
           "InstancesSelectEditor": 16,
           "IRIEditor": 51,
           "NumberFieldEditor": 4,
-          "TextFieldEditor": 49
+          "TextFieldEditor": 14
         },
         "groups": 0,
         "named": 0,
@@ -296,7 +310,7 @@
           "file": "public-shapes.ttl",
           "nested": 8,
           "nodeShapes": 13,
-          "plain": 25,
+          "plain": 14,
           "readOnly": 0,
           "typed": 20
         },
@@ -305,7 +319,7 @@
           "file": "public-shapes_recommended.ttl",
           "nested": 0,
           "nodeShapes": 1,
-          "plain": 18,
+          "plain": 0,
           "readOnly": 0,
           "typed": 0
         },
@@ -314,7 +328,7 @@
           "file": "range.ttl",
           "nested": 0,
           "nodeShapes": 3,
-          "plain": 1,
+          "plain": 0,
           "readOnly": 0,
           "typed": 12
         },
@@ -364,29 +378,43 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "no-widget": 25
+        },
+        "diagnosticSamples": [
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#retentionPeriod",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#retentionperiod",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/creator",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/creator",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/creator",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/temporal",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/temporal",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/temporal"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 25,
           "DateTimePickerEditor": 11,
-          "DetailsEditor": 23,
           "EnumSelectEditor": 2,
           "InstancesSelectEditor": 1,
           "IRIEditor": 74,
           "NumberFieldEditor": 5,
-          "TextFieldEditor": 27
+          "TextFieldEditor": 25
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 25,
+          "none": 25,
           "scored": 118
         },
         "fields": 143,
         "inferred": 120,
         "nested": 23,
-        "noWidget": 0,
-        "plainTextFallback": 27,
+        "noWidget": 2,
+        "plainTextFallback": 25,
         "readOnly": 0,
         "shapesBuilt": 14,
         "shapesFailed": [],
@@ -431,12 +459,11 @@
         "described": 123,
         "editors": {
           "DateTimePickerEditor": 11,
-          "DetailsEditor": 23,
           "EnumSelectEditor": 2,
           "InstancesSelectEditor": 1,
           "IRIEditor": 74,
           "NumberFieldEditor": 5,
-          "TextFieldEditor": 27
+          "TextFieldEditor": 25
         },
         "groups": 0,
         "named": 143,
@@ -493,7 +520,7 @@
           "file": "Catalog.ttl",
           "nested": 4,
           "nodeShapes": 4,
-          "plain": 3,
+          "plain": 2,
           "readOnly": 0,
           "typed": 12
         },
@@ -538,7 +565,7 @@
           "file": "Distribution.ttl",
           "nested": 2,
           "nodeShapes": 3,
-          "plain": 3,
+          "plain": 2,
           "readOnly": 0,
           "typed": 17
         },
@@ -625,7 +652,7 @@
         "degradedToFallback": 0,
         "diagnostics": {
           "conjoined-property": 17,
-          "unrenderable-alternative": 2
+          "no-widget": 55
         },
         "diagnosticSamples": [
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://data.europa.eu/r5r#availability",
@@ -643,27 +670,26 @@
         ],
         "duplicatePath": 0,
         "editorIds": {
-          "DetailsEditor": 2,
+          "(none)": 55,
           "InstancesSelectEditor": 27,
-          "IRIEditor": 21,
-          "TextFieldEditor": 54
+          "IRIEditor": 19,
+          "TextFieldEditor": 3
         },
         "editorSources": {
-          "branch": 2,
           "declared": 0,
-          "fallback": 53,
+          "none": 55,
           "scored": 49
         },
         "fields": 104,
         "inferred": 102,
         "nested": 2,
-        "noWidget": 0,
-        "plainTextFallback": 54,
+        "noWidget": 53,
+        "plainTextFallback": 3,
         "readOnly": 0,
         "shapesBuilt": 29,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 48
+        "typedWidget": 46
       },
       "gaps": [
         {
@@ -727,10 +753,9 @@
         "conditionals": 0,
         "described": 1,
         "editors": {
-          "DetailsEditor": 3,
           "InstancesSelectEditor": 27,
-          "IRIEditor": 21,
-          "TextFieldEditor": 70
+          "IRIEditor": 19,
+          "TextFieldEditor": 3
         },
         "groups": 0,
         "named": 0,
@@ -770,9 +795,9 @@
           "file": "dcat-ap-spec-german-additions.ttl",
           "nested": 2,
           "nodeShapes": 17,
-          "plain": 26,
+          "plain": 3,
           "readOnly": 0,
-          "typed": 42
+          "typed": 40
         },
         {
           "fields": 0,
@@ -788,7 +813,7 @@
           "file": "dcat-ap-konventionen.ttl",
           "nested": 0,
           "nodeShapes": 8,
-          "plain": 21,
+          "plain": 0,
           "readOnly": 0,
           "typed": 6
         },
@@ -797,7 +822,7 @@
           "file": "dcat-ap-de-deprecated.ttl",
           "nested": 0,
           "nodeShapes": 4,
-          "plain": 7,
+          "plain": 0,
           "readOnly": 0,
           "typed": 0
         }
@@ -832,20 +857,29 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "no-widget": 7
+        },
+        "diagnosticSamples": [
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/isPartOf",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/isPartOf",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.re3data.org/schema/3-0#dataCatalog",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/ns/dcat#dataset",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/ns/dcat#distribution",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — https://w3id.org/fdp/fdp-o#metadataCatalog"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 7,
           "DatePickerEditor": 2,
           "DateTimePickerEditor": 6,
-          "DetailsEditor": 7,
           "IRIEditor": 14,
           "TextFieldEditor": 8
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 7,
+          "none": 7,
           "scored": 30
         },
         "fields": 37,
@@ -887,7 +921,6 @@
         "editors": {
           "DatePickerEditor": 2,
           "DateTimePickerEditor": 6,
-          "DetailsEditor": 7,
           "IRIEditor": 14,
           "TextFieldEditor": 8
         },
@@ -1012,32 +1045,47 @@
       "form": {
         "complexPathFields": 97,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "no-widget": 211
+        },
+        "diagnosticSamples": [
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasAverageReadLength/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasBodySite/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasBodySite/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasColumnSpacing/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasConcentration/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasDataDetermination/https://biomedit.ch/rdf/sphn-schema/sphn#hasMethodCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasDuration/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasEnergyQuantity/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasFrequency/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasHalfLife/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasIntendedReadLength/https://biomedit.ch/rdf/sphn-schema/sphn#hasUnit/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (https://biomedit.ch/rdf/sphn-schema/sphn#hasIntent/https://biomedit.ch/rdf/sphn-schema/sphn#hasCode)"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 211,
           "DateTimePickerEditor": 160,
           "EnumSelectEditor": 26,
-          "InstancesSelectEditor": 961,
-          "NumberFieldEditor": 5,
-          "TextFieldEditor": 94
+          "InstancesSelectEditor": 765,
+          "NumberFieldEditor": 2,
+          "TextFieldEditor": 82
         },
         "editorSources": {
-          "branch": 199,
           "declared": 0,
-          "fallback": 12,
+          "none": 211,
           "scored": 1035
         },
         "fields": 1246,
         "inferred": 1175,
         "nested": 0,
-        "noWidget": 0,
-        "plainTextFallback": 94,
+        "noWidget": 180,
+        "plainTextFallback": 82,
         "readOnly": 71,
         "shapesBuilt": 1744,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 1081
+        "typedWidget": 913
       },
       "gaps": [
         {
@@ -1098,9 +1146,9 @@
         "editors": {
           "DateTimePickerEditor": 160,
           "EnumSelectEditor": 26,
-          "InstancesSelectEditor": 961,
-          "NumberFieldEditor": 5,
-          "TextFieldEditor": 94
+          "InstancesSelectEditor": 765,
+          "NumberFieldEditor": 2,
+          "TextFieldEditor": 82
         },
         "groups": 0,
         "named": 0,
@@ -1148,27 +1196,37 @@
         "complexPathFields": 528,
         "degradedToFallback": 0,
         "diagnostics": {
-          "conjoined-property": 2
+          "conjoined-property": 2,
+          "no-widget": 641
         },
         "diagnosticSamples": [
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — (http://schema.org/sameAs|https://schema.org/sameAs)",
-          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — (http://schema.org/sameAs|https://schema.org/sameAs)"
+          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — (http://schema.org/sameAs|https://schema.org/sameAs)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/about|https://schema.org/about)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/abstract|https://schema.org/abstract)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://schema.org/abstract|https://schema.org/abstract)"
         ],
         "duplicatePath": 0,
         "editorIds": {
-          "TextFieldEditor": 641
+          "(none)": 641
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 641,
+          "none": 641,
           "scored": 0
         },
         "fields": 641,
         "inferred": 641,
         "nested": 0,
-        "noWidget": 0,
-        "plainTextFallback": 641,
+        "noWidget": 641,
+        "plainTextFallback": 0,
         "readOnly": 0,
         "shapesBuilt": 32,
         "shapesFailed": [],
@@ -1183,9 +1241,7 @@
         },
         "conditionals": 0,
         "described": 643,
-        "editors": {
-          "TextFieldEditor": 643
-        },
+        "editors": {},
         "groups": 0,
         "named": 0,
         "nodeShapes": 32,
@@ -1227,28 +1283,40 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "no-widget": 9
+        },
+        "diagnosticSamples": [
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 9,
           "AutoCompleteEditor": 19,
           "BooleanEditor": 5,
           "EnumSelectEditor": 28,
           "InstancesSelectEditor": 24,
           "NumberFieldEditor": 7,
-          "TextFieldEditor": 110
+          "TextFieldEditor": 101
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 9,
+          "none": 9,
           "scored": 184
         },
         "fields": 193,
         "inferred": 193,
         "nested": 0,
-        "noWidget": 0,
-        "plainTextFallback": 110,
+        "noWidget": 9,
+        "plainTextFallback": 101,
         "readOnly": 0,
         "shapesBuilt": 64,
         "shapesFailed": [],
@@ -1289,7 +1357,7 @@
           "EnumSelectEditor": 28,
           "InstancesSelectEditor": 24,
           "NumberFieldEditor": 7,
-          "TextFieldEditor": 110
+          "TextFieldEditor": 101
         },
         "groups": 0,
         "named": 0,
@@ -1343,25 +1411,29 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "no-widget": 1
+        },
+        "diagnosticSamples": [
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://www.w3.org/ns/dcat#issued"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 1,
           "InstancesSelectEditor": 2,
           "NumberFieldEditor": 1,
-          "TextFieldEditor": 3
+          "TextFieldEditor": 2
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 1,
+          "none": 1,
           "scored": 5
         },
         "fields": 6,
         "inferred": 6,
         "nested": 0,
-        "noWidget": 0,
-        "plainTextFallback": 3,
+        "noWidget": 1,
+        "plainTextFallback": 2,
         "readOnly": 0,
         "shapesBuilt": 1,
         "shapesFailed": [],
@@ -1381,7 +1453,7 @@
         "editors": {
           "InstancesSelectEditor": 2,
           "NumberFieldEditor": 1,
-          "TextFieldEditor": 3
+          "TextFieldEditor": 2
         },
         "groups": 0,
         "named": 0,
@@ -1408,7 +1480,7 @@
           "file": "ImagingRules.shape.ttl",
           "nested": 0,
           "nodeShapes": 1,
-          "plain": 3,
+          "plain": 2,
           "readOnly": 0,
           "typed": 3
         },
@@ -1472,31 +1544,47 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "missing-language": 84,
+          "no-widget": 1
+        },
+        "diagnosticSamples": [
+          "[missing-language] No description in en for Activitat generadora; showing es. — https://dataspace.evidenze.example/shapes#dataset-wasGeneratedBy",
+          "[missing-language] No description in en for Categoria de dades de salut; showing es. — https://dataspace.evidenze.example/shapes#dataset-healthCategory",
+          "[missing-language] No description in en for DID del participant; showing es. — https://dataspace.evidenze.example/shapes#dataset-participantDID",
+          "[missing-language] No description in en for Dades estructurades; showing es. — https://dataspace.evidenze.example/shapes#dataset-hasStructuredData",
+          "[missing-language] No description in en for Descripció del dataset; showing es. — https://dataspace.evidenze.example/shapes#dataset-description",
+          "[missing-language] No description in en for Diccionari de variables; showing es. — https://dataspace.evidenze.example/shapes#dataset-hasVariables",
+          "[missing-language] No description in en for Distribució o procediment d'accés; showing es. — https://dataspace.evidenze.example/shapes#dataset-distribution",
+          "[missing-language] No description in en for Entorn; showing es. — https://dataspace.evidenze.example/shapes#dataset-environmentZone",
+          "[missing-language] No description in en for Estàndards o models de dades; showing es. — https://dataspace.evidenze.example/shapes#dataset-conformsTo",
+          "[missing-language] No description in en for Identificador del dataset; showing es. — https://dataspace.evidenze.example/shapes#dataset-identifier",
+          "[missing-language] No description in en for Idioma del dataset; showing es. — https://dataspace.evidenze.example/shapes#dataset-language",
+          "[missing-language] No description in en for Nivell d'accés; showing es. — https://dataspace.evidenze.example/shapes#dataset-accessRights"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 1,
           "BooleanEditor": 1,
           "DetailsEditor": 8,
           "EnumSelectEditor": 15,
           "IRIEditor": 9,
           "TextAreaEditor": 2,
-          "TextFieldEditor": 8,
+          "TextFieldEditor": 7,
           "TextFieldWithLangEditor": 5
         },
         "editorSources": {
-          "branch": 0,
           "declared": 10,
-          "fallback": 1,
+          "none": 1,
           "scored": 37
         },
         "fields": 48,
         "inferred": 38,
         "nested": 8,
-        "noWidget": 0,
-        "plainTextFallback": 8,
+        "noWidget": 1,
+        "plainTextFallback": 7,
         "readOnly": 0,
-        "shapesBuilt": 11,
+        "shapesBuilt": 10,
         "shapesFailed": [],
         "statedEditorHonoured": 2,
         "typedWidget": 32
@@ -1507,18 +1595,6 @@
           "kind": "carried",
           "term": "sh:hasValue",
           "why": "Seeds a new instance's graph (RudofEngine.seedIntoBackend) and reaches FieldConstraints, but no widget reads it: a property pinned to one value still renders as a free input the user can change (the validator then reports it)."
-        },
-        {
-          "count": 1,
-          "kind": "dropped",
-          "term": "sh:not",
-          "why": "Negation has no form affordance; nothing narrows the input. (`sh:not` inside the Core conditional `sh:or ( [ sh:not C ] T )` is consumed by the engine's conditional evaluation, not by a widget.)"
-        },
-        {
-          "count": 1,
-          "kind": "dropped",
-          "term": "sh:or",
-          "why": "Read by buildFormModel through planDisjunction: branches that constrain the value itself (datatype, nodeKind, class, in) become the field's alternatives; a branch about the value's own structure is not offered and is reported as an `unrenderable-alternative` diagnostic. The same term also carries the Core conditional, `sh:or ( [ sh:not C ] T )`."
         }
       ],
       "id": "evidenze-health",
@@ -1534,7 +1610,7 @@
           "NodeKindConstraintComponent": 39,
           "PatternConstraintComponent": 1
         },
-        "conditionals": 1,
+        "conditionals": 8,
         "described": 23,
         "editors": {
           "BooleanEditor": 1,
@@ -1542,12 +1618,12 @@
           "EnumSelectEditor": 15,
           "IRIEditor": 9,
           "TextAreaEditor": 2,
-          "TextFieldEditor": 8,
+          "TextFieldEditor": 7,
           "TextFieldWithLangEditor": 5
         },
         "groups": 13,
         "named": 47,
-        "nodeShapes": 11,
+        "nodeShapes": 10,
         "nodeShapesWithProperties": 10,
         "parameters": {
           "class": 8,
@@ -1578,20 +1654,20 @@
       "origin": "ours",
       "parsed": true,
       "source": {
-        "conditionals": 1,
+        "conditionals": 0,
         "dashEditor": 0,
         "langTags": {
-          "ca": 83,
-          "es": 107
+          "ca": 82,
+          "es": 106
         },
         "shGroup": 47,
-        "shMessage": 16,
-        "shMessageLangTagged": 16,
+        "shMessage": 14,
+        "shMessageLangTagged": 14,
         "shName": 47,
         "shuiEditor": 10
       },
-      "turtleBytes": 33892,
-      "turtleLines": 795
+      "turtleBytes": 33673,
+      "turtleLines": 794
     },
     {
       "fileNames": [
@@ -1601,54 +1677,58 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "missing-language": 75,
+          "no-widget": 1
+        },
+        "diagnosticSamples": [
+          "[missing-language] No description in en for Camps del dataset; showing ca. — https://dataspace.evidenze.example/shapes#dataset-field",
+          "[missing-language] No description in en for Clau primària; showing ca. — https://dataspace.evidenze.example/shapes#field-primaryKey",
+          "[missing-language] No description in en for Correu electrònic; showing ca. — https://dataspace.evidenze.example/shapes#contact-email",
+          "[missing-language] No description in en for DID del participant; showing ca. — https://dataspace.evidenze.example/shapes#dataset-participantDID",
+          "[missing-language] No description in en for Descripció del camp; showing ca. — https://dataspace.evidenze.example/shapes#field-description",
+          "[missing-language] No description in en for Descripció; showing ca. — https://dataspace.evidenze.example/shapes#dataset-description",
+          "[missing-language] No description in en for Distribució; showing ca. — https://dataspace.evidenze.example/shapes#dataset-distribution",
+          "[missing-language] No description in en for Drets d'accés; showing ca. — https://dataspace.evidenze.example/shapes#dataset-accessRights",
+          "[missing-language] No description in en for Entorn; showing ca. — https://dataspace.evidenze.example/shapes#dataset-environmentZone",
+          "[missing-language] No description in en for Format; showing ca. — https://dataspace.evidenze.example/shapes#distribution-format",
+          "[missing-language] No description in en for Identificador del dataset; showing ca. — https://dataspace.evidenze.example/shapes#dataset-identifier",
+          "[missing-language] No description in en for Idioma; showing ca. — https://dataspace.evidenze.example/shapes#dataset-language"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 1,
           "BooleanEditor": 2,
           "DetailsEditor": 4,
           "EnumSelectEditor": 8,
           "IRIEditor": 5,
           "NumberFieldEditor": 1,
           "TextAreaEditor": 3,
-          "TextFieldEditor": 8,
+          "TextFieldEditor": 7,
           "TextFieldWithLangEditor": 2
         },
         "editorSources": {
-          "branch": 0,
           "declared": 7,
-          "fallback": 1,
+          "none": 1,
           "scored": 25
         },
         "fields": 33,
         "inferred": 26,
         "nested": 4,
-        "noWidget": 0,
-        "plainTextFallback": 8,
+        "noWidget": 1,
+        "plainTextFallback": 7,
         "readOnly": 0,
-        "shapesBuilt": 8,
+        "shapesBuilt": 7,
         "shapesFailed": [],
         "statedEditorHonoured": 3,
         "typedWidget": 21
       },
       "gaps": [
         {
-          "count": 2,
-          "kind": "dropped",
-          "term": "sh:or",
-          "why": "Read by buildFormModel through planDisjunction: branches that constrain the value itself (datatype, nodeKind, class, in) become the field's alternatives; a branch about the value's own structure is not offered and is reported as an `unrenderable-alternative` diagnostic. The same term also carries the Core conditional, `sh:or ( [ sh:not C ] T )`."
-        },
-        {
           "count": 1,
           "kind": "carried",
           "term": "sh:hasValue",
           "why": "Seeds a new instance's graph (RudofEngine.seedIntoBackend) and reaches FieldConstraints, but no widget reads it: a property pinned to one value still renders as a free input the user can change (the validator then reports it)."
-        },
-        {
-          "count": 1,
-          "kind": "dropped",
-          "term": "sh:not",
-          "why": "Negation has no form affordance; nothing narrows the input. (`sh:not` inside the Core conditional `sh:or ( [ sh:not C ] T )` is consumed by the engine's conditional evaluation, not by a widget.)"
         }
       ],
       "id": "evidenze-dataspace",
@@ -1665,7 +1745,7 @@
           "NodeKindConstraintComponent": 28,
           "PatternConstraintComponent": 1
         },
-        "conditionals": 1,
+        "conditionals": 5,
         "described": 32,
         "editors": {
           "BooleanEditor": 2,
@@ -1674,12 +1754,12 @@
           "IRIEditor": 5,
           "NumberFieldEditor": 1,
           "TextAreaEditor": 3,
-          "TextFieldEditor": 8,
+          "TextFieldEditor": 7,
           "TextFieldWithLangEditor": 2
         },
         "groups": 10,
         "named": 32,
-        "nodeShapes": 8,
+        "nodeShapes": 7,
         "nodeShapesWithProperties": 7,
         "parameters": {
           "class": 4,
@@ -1711,20 +1791,20 @@
       "origin": "ours",
       "parsed": true,
       "source": {
-        "conditionals": 1,
+        "conditionals": 0,
         "dashEditor": 0,
         "langTags": {
-          "ca": 88,
-          "es": 114
+          "ca": 87,
+          "es": 113
         },
         "shGroup": 32,
-        "shMessage": 10,
-        "shMessageLangTagged": 10,
+        "shMessage": 8,
+        "shMessageLangTagged": 8,
         "shName": 32,
         "shuiEditor": 7
       },
-      "turtleBytes": 28628,
-      "turtleLines": 591
+      "turtleBytes": 28356,
+      "turtleLines": 589
     },
     {
       "fileNames": [
@@ -1736,7 +1816,8 @@
         "complexPathFields": 0,
         "degradedToFallback": 0,
         "diagnostics": {
-          "conjoined-property": 119
+          "conjoined-property": 119,
+          "no-widget": 5
         },
         "diagnosticSamples": [
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://data.europa.eu/r5r/applicableLegislation",
@@ -1754,21 +1835,21 @@
         ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 5,
           "InstancesSelectEditor": 85,
           "NumberFieldEditor": 3,
-          "TextFieldEditor": 43
+          "TextFieldEditor": 38
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 5,
+          "none": 5,
           "scored": 126
         },
         "fields": 131,
         "inferred": 131,
         "nested": 0,
-        "noWidget": 0,
-        "plainTextFallback": 43,
+        "noWidget": 5,
+        "plainTextFallback": 38,
         "readOnly": 0,
         "shapesBuilt": 40,
         "shapesFailed": [],
@@ -1803,7 +1884,7 @@
         "editors": {
           "InstancesSelectEditor": 85,
           "NumberFieldEditor": 3,
-          "TextFieldEditor": 204
+          "TextFieldEditor": 41
         },
         "groups": 0,
         "named": 292,
@@ -1835,7 +1916,7 @@
           "file": "dcat-ap-SHACL.ttl",
           "nested": 0,
           "nodeShapes": 35,
-          "plain": 45,
+          "plain": 38,
           "readOnly": 0,
           "typed": 86
         },
@@ -1844,7 +1925,7 @@
           "file": "ranges.ttl",
           "nested": 0,
           "nodeShapes": 240,
-          "plain": 3,
+          "plain": 0,
           "readOnly": 0,
           "typed": 88
         }
@@ -1876,34 +1957,42 @@
         "complexPathFields": 2,
         "degradedToFallback": 0,
         "diagnostics": {
-          "conjoined-property": 4
+          "conjoined-property": 4,
+          "no-widget": 37
         },
         "diagnosticSamples": [
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://data.europa.eu/930/custodian",
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://healthdataportal.eu/ns/health#hdab",
           "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://purl.org/dc/terms/publisher",
-          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://www.w3.org/ns/csvw#column"
+          "[conjoined-property] 2 property shapes state this path; the field is their conjunction. — http://www.w3.org/ns/csvw#column",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://data.europa.eu/m8g/email|http://data.europa.eu/m8g/contactPage)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — (http://www.w3.org/2006/vcard/ns#hasURL|http://www.w3.org/2006/vcard/ns#hasEmail)",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://data.europa.eu/930/custodian",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://data.europa.eu/930/custodian",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#analytics",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#analytics",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#hasCodeValues",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#hasCodeValues"
         ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 37,
           "AutoCompleteEditor": 1,
-          "DetailsEditor": 8,
           "InstancesSelectEditor": 16,
           "IRIEditor": 11,
           "NumberFieldEditor": 4,
-          "TextFieldEditor": 43
+          "TextFieldEditor": 14
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 37,
+          "none": 37,
           "scored": 46
         },
         "fields": 83,
         "inferred": 75,
         "nested": 8,
-        "noWidget": 0,
-        "plainTextFallback": 43,
+        "noWidget": 29,
+        "plainTextFallback": 14,
         "readOnly": 0,
         "shapesBuilt": 17,
         "shapesFailed": [],
@@ -1933,11 +2022,10 @@
         "described": 2,
         "editors": {
           "AutoCompleteEditor": 1,
-          "DetailsEditor": 8,
           "InstancesSelectEditor": 16,
           "IRIEditor": 11,
           "NumberFieldEditor": 4,
-          "TextFieldEditor": 47
+          "TextFieldEditor": 14
         },
         "groups": 0,
         "named": 0,
@@ -1972,7 +2060,7 @@
           "file": "restricted-shapes.ttl",
           "nested": 8,
           "nodeShapes": 13,
-          "plain": 24,
+          "plain": 14,
           "readOnly": 0,
           "typed": 20
         },
@@ -1981,7 +2069,7 @@
           "file": "restricted-shapes_recommended.ttl",
           "nested": 0,
           "nodeShapes": 1,
-          "plain": 18,
+          "plain": 0,
           "readOnly": 0,
           "typed": 0
         },
@@ -1990,7 +2078,7 @@
           "file": "range.ttl",
           "nested": 0,
           "nodeShapes": 3,
-          "plain": 1,
+          "plain": 0,
           "readOnly": 0,
           "typed": 12
         }
@@ -2019,31 +2107,45 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "no-widget": 23
+        },
+        "diagnosticSamples": [
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/elements/1.1/isReferencedBy",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/issued",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/modified",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/relation",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://spdx.org/rdf/terms#algorithm",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://spdx.org/rdf/terms#checksumValue"
+        ],
         "duplicatePath": 0,
         "editorIds": {
-          "DatePickerEditor": 5,
-          "InstancesSelectEditor": 64,
+          "(none)": 23,
+          "InstancesSelectEditor": 63,
           "NumberFieldEditor": 3,
-          "TextFieldEditor": 37
+          "TextFieldEditor": 20
         },
         "editorSources": {
-          "branch": 6,
           "declared": 0,
-          "fallback": 17,
+          "none": 23,
           "scored": 86
         },
         "fields": 109,
-        "inferred": 109,
-        "nested": 0,
-        "noWidget": 0,
-        "plainTextFallback": 37,
+        "inferred": 103,
+        "nested": 6,
+        "noWidget": 17,
+        "plainTextFallback": 20,
         "readOnly": 0,
         "shapesBuilt": 21,
         "shapesFailed": [],
         "statedEditorHonoured": 0,
-        "typedWidget": 72
+        "typedWidget": 66
       },
       "gaps": [
         {
@@ -2085,10 +2187,9 @@
         "conditionals": 0,
         "described": 0,
         "editors": {
-          "DetailsEditor": 6,
           "InstancesSelectEditor": 63,
           "NumberFieldEditor": 3,
-          "TextFieldEditor": 37
+          "TextFieldEditor": 20
         },
         "groups": 0,
         "named": 0,
@@ -2145,29 +2246,43 @@
       "form": {
         "complexPathFields": 0,
         "degradedToFallback": 0,
-        "diagnostics": {},
-        "diagnosticSamples": [],
+        "diagnostics": {
+          "no-widget": 25
+        },
+        "diagnosticSamples": [
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#retentionPeriod",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://healthdataportal.eu/ns/health#retentionperiod",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/creator",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/creator",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/creator",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/publisher",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/temporal",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/temporal",
+          "[no-widget] No SHACL-UI widget matched this property; how it is shown is the application's choice. — http://purl.org/dc/terms/temporal"
+        ],
         "duplicatePath": 0,
         "editorIds": {
+          "(none)": 25,
           "DateTimePickerEditor": 11,
-          "DetailsEditor": 23,
           "EnumSelectEditor": 2,
           "InstancesSelectEditor": 1,
           "IRIEditor": 74,
           "NumberFieldEditor": 5,
-          "TextFieldEditor": 27
+          "TextFieldEditor": 25
         },
         "editorSources": {
-          "branch": 0,
           "declared": 0,
-          "fallback": 25,
+          "none": 25,
           "scored": 118
         },
         "fields": 143,
         "inferred": 120,
         "nested": 23,
-        "noWidget": 0,
-        "plainTextFallback": 27,
+        "noWidget": 2,
+        "plainTextFallback": 25,
         "readOnly": 0,
         "shapesBuilt": 14,
         "shapesFailed": [],
@@ -2212,12 +2327,11 @@
         "described": 123,
         "editors": {
           "DateTimePickerEditor": 11,
-          "DetailsEditor": 23,
           "EnumSelectEditor": 2,
           "InstancesSelectEditor": 1,
           "IRIEditor": 74,
           "NumberFieldEditor": 5,
-          "TextFieldEditor": 27
+          "TextFieldEditor": 25
         },
         "groups": 0,
         "named": 143,
@@ -2256,7 +2370,7 @@
           "file": "Catalog.ttl",
           "nested": 4,
           "nodeShapes": 4,
-          "plain": 7,
+          "plain": 6,
           "readOnly": 0,
           "typed": 21
         },
@@ -2292,7 +2406,7 @@
           "file": "Distribution.ttl",
           "nested": 2,
           "nodeShapes": 3,
-          "plain": 4,
+          "plain": 3,
           "readOnly": 0,
           "typed": 20
         },
@@ -2332,11 +2446,11 @@
     "http://www.w3.org/ns/shacl-ui/IRIEditor",
     "http://www.w3.org/ns/shacl-ui/InstancesSelectEditor",
     "http://www.w3.org/ns/shacl-ui/NumberFieldEditor",
-    "http://www.w3.org/ns/shacl-ui/RichTextEditor",
     "http://www.w3.org/ns/shacl-ui/SubClassEditor",
     "http://www.w3.org/ns/shacl-ui/TextAreaEditor",
     "http://www.w3.org/ns/shacl-ui/TextAreaWithLangEditor",
     "http://www.w3.org/ns/shacl-ui/TextFieldEditor",
-    "http://www.w3.org/ns/shacl-ui/TextFieldWithLangEditor"
+    "http://www.w3.org/ns/shacl-ui/TextFieldWithLangEditor",
+    "urn:metadata-form:unmatched"
   ]
 }
