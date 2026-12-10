@@ -8,10 +8,6 @@ import type { LangString, NodeShapeIR, ProjectedForm, PropertyShapeIR, ShapeMode
 export interface ProjectedNode {
   focus: Term;
   shapeId: string;
-  /** Set when the node is a conditional's `then` branch: the node shape that
-   *  declares the conditional. The branch is validated on its own so its
-   *  path-level results reach the fields; see `RudofEngine.validateTree`. */
-  branchOf?: string;
 }
 
 /** The whole projected tree: field values plus, per focus, the set of
@@ -58,7 +54,7 @@ export function projectTree(project: Projector, shapes: ShapeModel, shapeId: str
  *  descending into their `sh:node` sub-forms would project — and later validate —
  *  a subtree the form never shows. */
 function projectedPropertyShapes(node: NodeShapeIR): PropertyShapeIR[] {
-  const branch = (node.conditionals ?? []).flatMap((c) => [...c.then, ...c.else]);
+  const branch = (node.conditionals ?? []).flatMap((c) => c.then);
   return [...node.properties, ...branch].filter((ps) => !ps.deactivated);
 }
 
@@ -80,11 +76,10 @@ function recurse(
   const form = project(focus, shapeId);
   const satisfied = new Set(form.satisfied ?? []);
   tree.satisfied.set(focus.value, satisfied);
-  // A satisfied conditional's `then` shape is validated as a node of its own:
-  // validating the parent yields only one pathless `sh:or` result, whereas the
-  // branch yields the path-level results the conditional fields show inline.
+  // A shape whose sh:targetWhere selects this focus validates it too (SHACL 1.2
+  // Core §3.1.3.6), so its results are collected for the same node.
   for (const c of node.conditionals ?? []) {
-    if (c.thenId && satisfied.has(c.conditionId)) tree.nodes.push({ focus, shapeId: c.thenId, branchOf: shapeId });
+    if (satisfied.has(c.conditionId)) tree.nodes.push({ focus, shapeId: c.thenId });
   }
   const propShapes = projectedPropertyShapes(node);
   for (const prop of form.properties) {

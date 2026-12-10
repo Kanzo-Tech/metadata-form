@@ -36,8 +36,8 @@ describe("the paper's examples", () => {
     expect(EXAMPLES.some((e) => e.id === "paper-mapping")).toBe(true);
   });
 
-  it("offer the sh:targetWhere variant beside the running example", () => {
-    expect(EXAMPLES.map((e) => e.id).slice(0, 2)).toEqual(["paper-conditional", "paper-target-where"]);
+  it("open on the running example with sh:targetWhere, the sh:or spelling beside it", () => {
+    expect(EXAMPLES.map((e) => e.id).slice(0, 2)).toEqual(["paper-target-where", "paper-conditional"]);
   });
 });
 

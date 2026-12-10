@@ -22,10 +22,6 @@ export type EditorId = string;
  */
 export type ReadOnlyCode =
   | PathReadOnlyCode
-  /** A disjunction of shapes (`sh:or`) whose every alternative describes a
-   *  resource with structure of its own rather than a value that can be typed:
-   *  the field would have to offer a shape-picker and a sub-form per branch. */
-  | "disjunction-of-shapes"
   /** Several property shapes state this path and contradict each other, so no
    *  term conforms to all of them — `sh:datatype` on one and `sh:nodeKind sh:IRI`
    *  on another, two disjoint enumerations, a `sh:minCount` above a
@@ -42,27 +38,6 @@ export interface ReadOnlyReason {
   detail?: string;
 }
 
-/**
- * One arm of a value disjunction (`sh:or`): a complete editor spec for a value
- * that takes this branch.
- *
- * It is deliberately the same two things a field carries — an editor IRI and the
- * constraints that bind a typed term — because that is exactly what a branch
- * changes and all it changes. Rendering the chosen alternative is substituting
- * these two into the field; nothing else about the field is per-alternative,
- * least of all its path, since `sh:or` constrains a property's *values* and never
- * how they are reached.
- */
-export interface FieldAlternative {
-  /** Stable within the field: the branch shape's id when it has one, else its
-   *  position in the disjunction. For React keys and for pinning a choice. */
-  id: string;
-  /** What to call this alternative in a picker. */
-  label: string;
-  editorId: EditorId;
-  constraints: FieldConstraints;
-}
-
 /** A choosable option for enum-like editors (sh:in, instances of a class). */
 export interface FieldOption {
   value: Term;
@@ -76,19 +51,6 @@ export interface FieldConstraints {
   nodeKind?: string;
   /** sh:class target, for IRI-valued reference fields. */
   classIri?: string;
-  /**
-   * Every class a value may belong to, when the shape allows more than one —
-   * an `sh:or` whose branches differ only in `sh:class` (SPHN states this 196
-   * times, listing the SNOMED classes a coded value may come from).
-   *
-   * A *set*, not a second alternative each, because the branches ask for the same
-   * control: one reference field, searching all of them. Which class the value
-   * turns out to belong to is a fact about the resource the user picks, not a
-   * mode they should have to choose first. Present only alongside a `classIri`
-   * (the first, so a consumer reading one class still gets a usable one) and only
-   * when it holds more than one entry.
-   */
-  classIn?: string[];
   pattern?: string;
   flags?: string;
   minLength?: number;
@@ -141,13 +103,15 @@ export interface FieldModel {
   description?: string;
   /** As {@link labelLang}, for {@link description}. */
   descriptionLang?: string;
-  editorId: EditorId;
-  /** Where {@link editorId} comes from: an editor the profile `declared`, the best
-   *  one the SHACL-UI score function `scored`, the editor of the first `sh:or`
-   *  `branch`, or the engine's plain `fallback`. */
-  editorSource: EditorSource;
-  /** Every result of the score function for the field's shape, best first. Absent
-   *  when the editor was not scored (`branch`, `fallback`). */
+  /** The SHACL-UI editor for this field. Absent when no widget matched (nothing
+   *  scored, or the shapes on its path disagree on a declared editor): SHACL-UI
+   *  defines no fallback widget, so the form reports the field (`no-widget`) and
+   *  the application decides how to show it. */
+  editorId?: EditorId;
+  /** Where {@link editorId} comes from: an editor the profile `declared`, or the
+   *  best one the SHACL-UI score function `scored`. Absent with it. */
+  editorSource?: EditorSource;
+  /** Every result of the score function for the field's shape, best first. */
   editors?: EditorScore[];
   required: boolean;
   repeatable: boolean;
@@ -156,19 +120,6 @@ export interface FieldModel {
   order: number;
   groupId: string;
   constraints: FieldConstraints;
-  /**
-   * The arms of a value disjunction the user must choose between, in the order
-   * the profile listed them. Present only when a `sh:or` on this property left
-   * more than one *kind* of value open — a disjunction that resolved to a single
-   * editor is folded into {@link constraints} instead, and leaves this absent.
-   *
-   * {@link editorId} and {@link constraints} are always the first alternative's,
-   * so a surface that ignores this field renders a working control for one arm of
-   * the disjunction rather than nothing. A surface that honours it renders the
-   * picker and substitutes the chosen arm — see `alternativeFor`, which says
-   * which arm an existing value is already on.
-   */
-  alternatives?: FieldAlternative[];
   /**
    * How a value of this field is asserted in the graph — the write half of the
    * path, which a shape language only defines for reading. Present exactly when
@@ -182,11 +133,11 @@ export interface FieldModel {
   /** Why the field takes no input — a stable code the UI turns into a sentence in
    *  the reader's language (`strings.readOnly`) next to the disabled control. */
   readOnlyReason?: ReadOnlyReason;
-  /** Present when this field comes from a conditional's requirements (the `then`
-   *  branch of an `sh:or ( [ sh:not C ] T )` implication). It is only in the model
-   *  when its branch is active for the current focus, so it needs no per-render
-   *  gate; carried for validation routing and inspection. */
-  guard?: { conditionId: string; branch: "then" | "else" };
+  /** Present when this field comes from a shape that applies through
+   *  `sh:targetWhere` (see `ConditionalIR`). It is only in the model while the
+   *  focus conforms to the condition, so it needs no per-render gate; carried for
+   *  validation routing and inspection. */
+  guard?: { conditionId: string };
   /** Shape reference for nested node shapes (sh:node), if any. */
   nodeShape?: NamedNode | null;
   /** rdf:type to stamp on freshly created nested resources, if known. */

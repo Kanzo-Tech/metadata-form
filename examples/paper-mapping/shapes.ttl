@@ -66,8 +66,9 @@ ex:homepage sh:path ex:homepage ; sh:group ex:linksGroup ; sh:order 2 ;
   sh:nodeKind sh:IRI ; sh:maxCount 1 .
 
 ex:part sh:path ex:part ; sh:group ex:partGroup ; sh:order 1 ;
-  sh:name "Part (sh:node)"@en , "Parte (sh:node)"@es ;
-  sh:node ex:PartShape ; sh:maxCount 1 .
+  sh:name "Part (shui:DetailsEditor)"@en , "Parte (shui:DetailsEditor)"@es ;
+  sh:node ex:PartShape ; sh:maxCount 1 ;
+  shui:editor shui:DetailsEditor .
 
 ex:PartShape a sh:NodeShape ;
   sh:property [ sh:path ex:label ; sh:order 1 ;

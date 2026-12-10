@@ -5,7 +5,6 @@ import { createRudofEngine } from "@/engine/index.js";
 import { GraphState } from "@/engine/GraphState.js";
 import { allFields, type FieldModel } from "@/form/FormModel.js";
 import { chooseBranch, planWrite, type FieldWrite, type StepReader } from "@/form/writePath.js";
-import { Editors } from "@/form/vocab/shacl-ui.js";
 import { SH_IRI } from "@/form/vocab/shacl.js";
 import { literal, namedNode } from "@/form/factory.js";
 import type { PathExpr } from "@/form/ShapeIR.js";
@@ -132,11 +131,11 @@ describe("inverse paths are writable (one statement, ends swapped)", () => {
     const field = only(build());
     // No sh:nodeKind in the shape — but an inverse value is a statement's subject,
     // so it cannot be a literal, and the widget must commit a NamedNode. The shape
-    // states no type for the engine's score function, so its editor is the text
-    // field it falls back to: the form does not second-guess it.
+    // states no type for the engine's score function, so no widget matched and the
+    // field has no editor: the form does not second-guess the engine.
     expect(field.constraints.nodeKind).toBe(SH_IRI);
-    expect(field.editorId).toBe(Editors.TextField);
-    expect(field.editorSource).toBe("fallback");
+    expect(field.editorId).toBeUndefined();
+    expect(field.editorSource).toBeUndefined();
   });
 
   it("refuses a literal, because a literal cannot be the subject of a statement", async () => {

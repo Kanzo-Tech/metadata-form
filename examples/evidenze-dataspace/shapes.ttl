@@ -16,15 +16,15 @@
 #################################################################
 # Evidenze Data Space Dataset Onboarding Shapes v2.0
 # SHACL Core + SHACL-UI (shui:) — no DASH.
-# Demonstrates conditional rendering: a standard implication
-# sh:or ( [ sh:not C ] T ) on the root node shape reveals (and requires) a field only when a selector
-# value is chosen.
+# Demonstrates conditional rendering: a shape with sh:targetWhere
+# (SHACL 1.2 Core) applies to a dataset only when a selector value is chosen,
+# so its field appears (and is required) only then.
 #################################################################
 
 evds-sh:ShapeGraph
     a owl:Ontology ;
     rdfs:label "Evidenze Data Space Dataset Onboarding Shapes v2.0"@es ;
-    dct:description "Perfil de captura de metadatos para datasets publicables en Evidenze Data Space, en SHACL Core + SHACL-UI, con un requisito condicional expresado como implicacion estandar (sh:or)."@es ;
+    dct:description "Perfil de captura de metadatos para datasets publicables en Evidenze Data Space, en SHACL Core + SHACL-UI, con un requisito condicional expresado con sh:targetWhere (SHACL 1.2 Core)."@es ;
     dct:issued "2026-07-14"^^xsd:date ;
     dct:conformsTo <https://dataspace.evidenze.example/profile/dataset-onboarding/v2.0> .
 
@@ -109,13 +109,7 @@ evds-sh:DatasetOnboardingShape
         evds-sh:dataset-dataspaceRole,
         evds-sh:dataset-organisationalUnit,
         evds-sh:dataset-environmentZone,
-        evds-sh:dataset-field ;
-    # Conditional as a material implication (SHACL Core §4.6.1, §4.6.3): if access is
-    # RESTRICTED, reveal & require a justification. Driven by the accessRights
-    # selector — rudof evaluates the condition and the form shows the requirements live.
-    sh:or ( [ sh:not evds-sh:RestrictedAccessCondition ] evds-sh:RestrictedAccessRequirements ) ;
-    sh:message "Si el acceso es restringido, hay que indicar la justificacion de acceso."@es ,
-               "Si l'acces es restringit, cal indicar la justificacio d'acces."@ca .
+        evds-sh:dataset-field .
 
 #################################################################
 # Conditional: restricted-access justification
@@ -128,8 +122,12 @@ evds-sh:RestrictedAccessCondition
         sh:hasValue <http://publications.europa.eu/resource/authority/access-right/RESTRICTED> ;
     ] .
 
+# A dataset whose access is RESTRICTED must give a justification: the
+# requirements shape targets exactly the nodes that conform to the condition
+# (sh:targetWhere, SHACL 1.2 Core §3.1.3.6).
 evds-sh:RestrictedAccessRequirements
     a sh:NodeShape ;
+    sh:targetWhere evds-sh:RestrictedAccessCondition ;
     sh:property evds-sh:dataset-accessJustification .
 
 evds-sh:dataset-accessJustification

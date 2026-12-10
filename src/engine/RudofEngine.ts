@@ -3,14 +3,17 @@ import { namedNode, quad, rdf } from "../form/factory.js";
 import { toTerm, toTermValue } from "../form/termValue.js";
 import { freshFocusNode, resolveRootShapeFromTypes } from "./rootShape.js";
 import { projectTree, type ProjectedNode, type ProjectedTree } from "./projectTree.js";
-import type { NodeShapeIR, ProjectedForm, ShapeModel } from "../form/ShapeIR.js";
+import type { LangString, NodeShapeIR, ProjectedForm, ShapeModel } from "../form/ShapeIR.js";
 import type { Severity, ValidationResult } from "../form/validation.js";
 import type { RudofLoader, RudofResult, RudofSession, ShapeModelJson } from "./abi.js";
 
 const TURTLE = "text/turtle";
-const SH_OR = "http://www.w3.org/ns/shacl#OrConstraintComponent";
 const RDF_TYPE = namedNode(rdf("type").value);
 const SH_SEVERITY = "http://www.w3.org/ns/shacl#severity";
+const SH_MESSAGE = "http://www.w3.org/ns/shacl#message";
+
+/** A message as the set of the shapes graph's own words holds it. */
+const said = (m: LangString) => `${m.language ?? ""}\0${m.value}`;
 
 function mapSeverity(s: string | undefined): Severity {
   if (s?.endsWith("Warning")) return "warning";
@@ -18,13 +21,16 @@ function mapSeverity(s: string | undefined): Severity {
   return "violation";
 }
 
-function toValidationResult(r: RudofResult): ValidationResult {
+function toValidationResult(r: RudofResult, authored: ReadonlySet<string>): ValidationResult {
   return {
     focusNode: toTerm(r.focusNode),
     pathKey: r.pathKey,
     // Keep every lang-tagged message; the locale-aware pick is `messageOf`.
-    messages: r.message,
-    severity: mapSeverity(r.severity),
+    messages: r.resultMessage,
+    // The shape's own words or the engine's: rudof hands both over the same way, and
+    // only the shapes document tells them apart.
+    authored: r.resultMessage.some((m) => authored.has(said(m))),
+    severity: mapSeverity(r.resultSeverity),
     constraint: r.sourceConstraintComponent,
     value: r.value ? toTerm(r.value) : undefined,
   };
@@ -39,7 +45,7 @@ function toValidationResult(r: RudofResult): ValidationResult {
  */
 function annotateSeverities(json: ShapeModelJson): void {
   for (const shape of json.nodeShapes) {
-    const conditional = (shape.conditionals ?? []).flatMap((c) => [...c.then, ...c.else]);
+    const conditional = (shape.conditionals ?? []).flatMap((c) => c.then);
     for (const ps of [...shape.properties, ...conditional]) {
       const value = ps.components.find((c) => c.iri === SH_SEVERITY)?.params.get("value")?.[0]?.value;
       if (value) ps.severity = mapSeverity(value);
@@ -143,6 +149,8 @@ export class RudofGraphBackend {
 export class RudofEngine {
   private session?: RudofSession;
   private initOnce?: Promise<void>;
+  /** The `sh:message` literals of the loaded shapes document (see {@link said}). */
+  private authored: ReadonlySet<string> = new Set();
 
   constructor(private readonly load: RudofLoader) {}
 
@@ -163,8 +171,28 @@ export class RudofEngine {
   async loadShapes(text: string, mediaType = TURTLE): Promise<ShapeModel> {
     await this.ready();
     const json = this.s.loadShapes(text, mediaType);
+    this.authored = await this.messagesOf(text, mediaType);
     annotateSeverities(json);
     return shapeModelFromJson(json);
+  }
+
+  /**
+   * Every `sh:message` the shapes document writes, read as data in a session of
+   * its own (this one's data graph is the record's). A result that carries one of
+   * them speaks in the shape's words; the rest are the engine's default wording.
+   */
+  private async messagesOf(text: string, mediaType: string): Promise<Set<string>> {
+    const scratch = (await this.load()).newSession();
+    try {
+      scratch.loadData(text, mediaType);
+      const out = new Set<string>();
+      for (const q of scratch.quads(null, { termType: "NamedNode", value: SH_MESSAGE }, null)) {
+        if (q.object.termType === "Literal") out.add(said({ value: q.object.value, language: q.object.language ?? "" }));
+      }
+      return out;
+    } finally {
+      scratch.free?.();
+    }
   }
 
   /** Add default validation messages in another language, or reword a built-in
@@ -253,14 +281,14 @@ export class RudofEngine {
   /** Validate the current graph (optionally scoped to one shape) against the shapes. */
   async validate(shapeId?: string): Promise<ValidationResult[]> {
     await this.ready();
-    return this.s.validate(shapeId ?? null).results.map(toValidationResult);
+    return this.s.validate(shapeId ?? null).results.map((r) => toValidationResult(r, this.authored));
   }
 
   /** Validate a single focus node against one shape — scoped revalidation for a
    *  form bound to one focus (cheaper than re-validating the whole graph). */
   async validateFocus(focus: Term, shapeId: string): Promise<ValidationResult[]> {
     await this.ready();
-    return this.s.validateFocus(toTermValue(focus), shapeId).results.map(toValidationResult);
+    return this.s.validateFocus(toTermValue(focus), shapeId).results.map((r) => toValidationResult(r, this.authored));
   }
 
   /**
@@ -274,21 +302,15 @@ export class RudofEngine {
    *
    * Duplicates are possible in principle (the outer rollup plus the inner cause);
    * `computeFormReport` is where the `sh:node` rollup is dropped, since only there
-   * is it known whether anything nested actually reported. The pathless `sh:or`
-   * result of a conditional is dropped here instead, because only here is it known
-   * which results came from the branch: a `branchOf` node that reported something
-   * makes the parent's node-level `sh:or` result for that focus redundant.
+   * is it known whether anything nested actually reported.
    */
   async validateTree(nodes: readonly ProjectedNode[]): Promise<ValidationResult[]> {
     await this.ready();
     const out: ValidationResult[] = [];
-    const branched = new Set<string>();
-    for (const { focus, shapeId, branchOf } of nodes) {
-      const results = this.s.validateFocus(toTermValue(focus), shapeId).results.map(toValidationResult);
-      if (branchOf && results.length > 0) branched.add(focus.value);
-      out.push(...results);
+    for (const { focus, shapeId } of nodes) {
+      out.push(...this.s.validateFocus(toTermValue(focus), shapeId).results.map((r) => toValidationResult(r, this.authored)));
     }
-    return out.filter((r) => !(r.constraint === SH_OR && !r.pathKey && branched.has(r.focusNode.value)));
+    return out;
   }
 
   /** Evaluate every property path of a shape for a focus node against the graph. */

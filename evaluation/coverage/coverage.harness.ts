@@ -6,7 +6,7 @@
  *
  * This measures the honest baseline: rudof reads only `shui:editor`, so the DASH
  * annotations most real profiles carry are ignored and every editor is chosen by
- * the engine (SHACL-UI score function over the shape's facts, else its fallback). That is exactly what a data space adopting an
+ * the engine (SHACL-UI score function over the shape's facts; where it returns nothing, no editor). That is exactly what a data space adopting an
  * official profile gets today. (Verified, not assumed — see the `dashHonoured`
  * assertion at the bottom of this file, which fails the run if it ever changes.)
  *
@@ -246,12 +246,12 @@ interface ProfileResult {
     fields: number;
     editorIds: Record<string, number>;
     /** Fields by where the engine took their editor from: a `shui:editor` the
-     *  profile declared, the SHACL-UI score function, the first `sh:or` branch, or
-     *  the engine's own fallback (the last two are not SHACL-UI). */
-    editorSources: Record<EditorSource, number>;
+     *  profile declared, the SHACL-UI score function, or none: SHACL-UI defines no
+     *  fallback widget, and a field the score function gave nothing has no editor. */
+    editorSources: Record<EditorSource | "none", number>;
     /** Fields whose declared `shui:editor` the registry could honour directly. */
     statedEditorHonoured: number;
-    /** Fields whose editor the engine chose (scored, branch or fallback). */
+    /** Fields whose editor the profile did not declare (scored or none). */
     inferred: number;
     /** Editor stated but unregistered — degraded to the type-fact fallback. */
     degradedToFallback: number;
@@ -263,7 +263,8 @@ interface ProfileResult {
     plainTextFallback: number;
     /** Read-only: the path is not a simple predicate, or is an inverse. */
     readOnly: number;
-    /** No widget at all, from either the stated editor or the fallback. */
+    /** No SHACL-UI widget: the score function returned nothing, the field is
+     *  reported to the application (`no-widget`) and drawn with its UNMATCHED control. */
     noWidget: number;
     complexPathFields: number;
     diagnostics: Record<string, number>;
@@ -292,6 +293,7 @@ function tally(shapes: ShapeModel): { fields: number; typed: number; nested: num
       acc.fields++;
       if (f.readOnly) { acc.readOnly++; continue; }
       if (NESTED_EDITORS.has(f.editorId) || f.nodeShape) { acc.nested++; continue; }
+      if (f.editorId === undefined) continue;
       const eff = REGISTERED.has(f.editorId) ? f.editorId : REGISTERED.has(Editors.TextField) ? Editors.TextField : undefined;
       if (eff === Editors.TextField) acc.plain++;
       else if (eff) acc.typed++;
@@ -345,7 +347,7 @@ async function analyse(spec: ProfileSpec): Promise<ProfileResult> {
     },
     form: {
       shapesBuilt: 0, shapesFailed: [], fields: 0, editorIds: {},
-      editorSources: { declared: 0, scored: 0, branch: 0, fallback: 0 },
+      editorSources: { declared: 0, scored: 0, none: 0 },
       statedEditorHonoured: 0, inferred: 0, degradedToFallback: 0,
       nested: 0, typedWidget: 0, plainTextFallback: 0, readOnly: 0, noWidget: 0,
       complexPathFields: 0, duplicatePath: 0, diagnostics: {}, diagnosticSamples: [],
@@ -461,19 +463,22 @@ async function analyse(spec: ProfileSpec): Promise<ProfileResult> {
  * folded into a single percentage that would hide them.
  */
 function classify(f: FieldModel, r: ProfileResult): void {
-  bump(r.form.editorIds, localName(f.editorId));
-  r.form.editorSources[f.editorSource]++;
+  bump(r.form.editorIds, f.editorId ? localName(f.editorId) : "(none)");
+  r.form.editorSources[f.editorSource ?? "none"]++;
 
   if (f.pathKind === "complex") r.form.complexPathFields++;
   if (f.readOnly) { r.form.readOnly++; return; }
 
   if (NESTED_EDITORS.has(f.editorId) || f.nodeShape) { r.form.nested++; return; }
 
+  // No editor: SHACL-UI defines no fallback widget, so the field is reported to
+  // the application and drawn with its UNMATCHED control. That is not a widget.
+  if (f.editorId === undefined) { r.form.inferred++; r.form.noWidget++; return; }
+
   const stated = REGISTERED.has(f.editorId);
   const effective = REGISTERED.has(f.editorId) ? f.editorId : REGISTERED.has(Editors.TextField) ? Editors.TextField : undefined;
 
-  // rudof always emits an editor and says where it came from: only a declared
-  // one is the author's statement.
+  // Only a declared editor is the author's statement.
   if (f.editorSource !== "declared") r.form.inferred++;
   else if (stated) r.form.statedEditorHonoured++;
   else r.form.degradedToFallback++;
@@ -557,7 +562,7 @@ function markdown(results: ProfileResult[], stamp: string): string {
   L.push("**Baseline measured:** rudof reads only `shui:editor`, so the `dash:editor`");
   L.push("hints most published profiles carry are recorded and ignored, and every");
   L.push("editor is chosen by the engine (the SHACL-UI score function over the shape's");
-  L.push("facts, else the engine's own fallback). This is what a data space");
+  L.push("facts; where it returns nothing, no editor). This is what a data space");
   L.push("adopting an official profile gets today, unmodified. The harness asserts");
   L.push("this rather than assuming it.", "");
   L.push(`**n = ${primary.length} independent profiles, ${external.length} of them externally authored.**`);
@@ -567,8 +572,8 @@ function markdown(results: ProfileResult[], stamp: string): string {
 
   // ---- Tab. 3 ----------------------------------------------------------
   L.push("## Tab. 3 — coverage", "");
-  L.push("| Profile | Node shapes | Property shapes | Groups | Labelled | Fields | Typed widget | Nested form | Plain-text floor | Read-only | No widget | **Zero-code control** | Declared | Scored | Branch | Fallback |");
-  L.push("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+  L.push("| Profile | Node shapes | Property shapes | Groups | Labelled | Fields | Typed widget | Nested form | Plain-text floor | Read-only | No widget | **Zero-code control** | Declared | Scored |");
+  L.push("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
   for (const r of primary) L.push(row(r));
   L.push("");
   L.push("*Labelled* = property shapes carrying an `sh:name`; the rest fall back to the");
@@ -578,11 +583,11 @@ function markdown(results: ProfileResult[], stamp: string): string {
   L.push("number, boolean, enum select, autocomplete, IRI, lang-string…). *Nested form* =");
   L.push("an `sh:node` reference, rendered as a sub-form. *Plain-text floor* = the engine");
   L.push("could say nothing better than a bare text input. *Read-only* = the path is not");
-  L.push("a simple predicate, so values are shown but not editable. *No widget* = nothing");
-  L.push("rendered at all. *Declared* / *Scored* / *Branch* / *Fallback* count the fields by");
-  L.push("where the engine took the editor from: a `shui:editor` the profile states, the");
-  L.push("SHACL-UI score function, the first `sh:or` branch, or the engine's own fallback");
-  L.push("(the last two are not SHACL-UI).", "");
+  L.push("a simple predicate, so values are shown but not editable. *No widget* = no widget");
+  L.push("matched: the score function returned no editor, SHACL-UI defines no fallback,");
+  L.push("so the field is reported to the application and drawn with its own control");
+  L.push("(a plain text field by default). *Declared* / *Scored* count the fields by where");
+  L.push("the editor came from: a `shui:editor` the profile states, or the score function.", "");
   L.push("**Zero-code control** = (typed widget + nested form) / fields: the share that");
   L.push("gets a control reflecting what the property actually *is*, with no per-profile");
   L.push("code and no edit to the profile. The plain-text floor and the read-only column");
@@ -591,10 +596,7 @@ function markdown(results: ProfileResult[], stamp: string): string {
   const nothing = primary.filter((r) => r.parsed && r.form.noWidget > 0);
   L.push(nothing.length
     ? `Fields with no widget at all: ${nothing.map((r) => `${short(r)}=${r.form.noWidget}`).join(", ")}.`
-    : "**No widget** is zero in every profile: the engine's fallback always resolves " +
-      "to *something*, so nothing fails to render outright. The whole question is what " +
-      "it degrades to, which is why the literal 'renders with zero custom widget code' " +
-      "figure would be 100% everywhere and is not the number reported.", "");
+    : "**No widget** is zero in every profile.", "");
 
   // ---- what authoring for this engine actually buys -----------------------
   //
@@ -744,7 +746,7 @@ function markdown(results: ProfileResult[], stamp: string): string {
     L.push(`- conditionals stated as an implication (\`sh:or ( [ sh:not C ] T )\`): ${r.source.conditionals} in the source, ${r.ir.conditionals} reported by the engine`);
     if (r.form.duplicatePath) L.push(`- property shapes sharing a path with a sibling on the same node shape: ${r.form.duplicatePath} (they collapse into one control)`);
     L.push(`- editor resolution: ${r.form.statedEditorHonoured} from a declared \`shui:editor\`, ${r.form.inferred} chosen by the engine, ${r.form.degradedToFallback} declared but unregistered (rendered as a text field)`);
-    L.push(`- editor source: ${(["declared", "scored", "branch", "fallback"] as const).map((s) => `${s}=${r.form.editorSources[s]}`).join(", ")}`);
+    L.push(`- editor source: ${(["declared", "scored", "none"] as const).map((s) => `${s}=${r.form.editorSources[s]}`).join(", ")}`);
     L.push("");
     const eds = Object.entries(r.form.editorIds).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     if (eds.length) L.push(`**Editors resolved:** ${eds.map(([k, n]) => `${k}=${n}`).join(", ")}`, "");
@@ -783,7 +785,7 @@ function row(r: ProfileResult): string {
   if (!r.parsed) return `| ${r.label} | **parse failed** | — | — | — | — | — | — | — | — | — | — | — | — | — | — |`;
   const f = r.form;
   const usable = f.typedWidget + f.nested;
-  return `| ${r.label} | ${r.ir.nodeShapes} | ${r.ir.propertyShapes} | ${r.ir.groups} | ${r.ir.named} (${pct(r.ir.named, r.ir.propertyShapes)}) | ${f.fields} | ${f.typedWidget} | ${f.nested} | ${f.plainTextFallback} | ${f.readOnly} | ${f.noWidget} | **${pct(usable, f.fields)}** | ${f.editorSources.declared} | ${f.editorSources.scored} | ${f.editorSources.branch} | ${f.editorSources.fallback} |`;
+  return `| ${r.label} | ${r.ir.nodeShapes} | ${r.ir.propertyShapes} | ${r.ir.groups} | ${r.ir.named} (${pct(r.ir.named, r.ir.propertyShapes)}) | ${f.fields} | ${f.typedWidget} | ${f.nested} | ${f.plainTextFallback} | ${f.readOnly} | ${f.noWidget} | **${pct(usable, f.fields)}** | ${f.editorSources.declared} | ${f.editorSources.scored} |`;
 }
 
 /** A short column header: the label up to its first parenthesis or dash. */

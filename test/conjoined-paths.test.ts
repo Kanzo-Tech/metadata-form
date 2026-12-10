@@ -224,10 +224,12 @@ describe("property shapes sharing a path (SHACL conjunction)", () => {
       ex:p2 sh:path ex:agent ; sh:class ex:Publisher .
     `);
     const agent = one(fields, `${EX}agent`);
-    // A node CAN be an instance of both, so the field still takes input; one
-    // reference control can only search one of them, and that is said out loud.
+    // A node CAN be an instance of both, so the field still takes input. One
+    // reference control can search only one class, and choosing one would be a rule
+    // of ours: neither is used as the widget hint, and that is said out loud. The
+    // validator still checks both.
     expect(agent.readOnly).toBeFalsy();
-    expect(agent.constraints.classIri).toBe(`${EX}Organisation`);
+    expect(agent.constraints.classIri).toBeUndefined();
     const conflict = diagnostics.find((d) => d.code === "conflicting-constraint");
     expect(conflict?.message).toContain("sh:class");
     expect(conflict?.message).toContain(`${EX}Publisher`);
@@ -263,7 +265,7 @@ describe("property shapes sharing a path (SHACL conjunction)", () => {
     expect(child.constraints.classIri).toBe(`${EX}Child`);
   });
 
-  it("keeps an sh:or's alternatives through the merge", async () => {
+  it("merges a property shape with an sh:or into one field, without reading the sh:or", async () => {
     const { fields } = await form(`
       ex:S a sh:NodeShape ; sh:targetClass ex:Thing ; sh:property ex:p1, ex:p2 .
       ex:p1 sh:path ex:issued ;
@@ -273,8 +275,10 @@ describe("property shapes sharing a path (SHACL conjunction)", () => {
     const issued = one(fields, `${EX}issued`);
     expect(issued.label).toBe("release date");
     expect(issued.maxCount).toBe(1);
-    expect(issued.alternatives?.map((a) => a.label)).toEqual(["date", "dateTime"]);
-    expect(issued.editorId).toBe(Editors.DatePicker);
+    // The sh:or is a constraint the validator checks; no branch is taken as the
+    // field's type, so no widget is chosen from it.
+    expect(issued.constraints.datatype).toBeUndefined();
+    expect(issued.editorSource).not.toBe("declared");
   });
 });
 
@@ -291,7 +295,7 @@ describe("conjunction across a conditional branch", () => {
     cardinality: {},
     value: {},
     logical: {},
-    presentation: { names: [], descriptions: [], editor: Editors.TextField, editorSource: "fallback" },
+    presentation: { names: [], descriptions: [], editor: Editors.TextField, editorSource: "scored" },
     components: [],
     ...extra,
   });
@@ -307,7 +311,7 @@ describe("conjunction across a conditional branch", () => {
           prop(`${EX}accessRights`, { cardinality: { min: 1 } }),
           prop(`${EX}justification`, { cardinality: { min: 1 } }),
         ],
-        else: [],
+        thenId: `${EX}RestrictedShape`,
       },
     ],
   };
@@ -333,10 +337,7 @@ describe("conjunction across a conditional branch", () => {
     expect(accessRights.minCount).toBe(1);
     expect(accessRights.guard).toBeUndefined();
     // A property only the branch states stays guarded by it.
-    expect(one(fields, `${EX}justification`).guard).toEqual({
-      conditionId: CONDITION,
-      branch: "then",
-    });
+    expect(one(fields, `${EX}justification`).guard).toEqual({ conditionId: CONDITION });
   });
 
   it("leaves the property alone when the condition does not hold", () => {

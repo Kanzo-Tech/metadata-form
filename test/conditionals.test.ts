@@ -6,10 +6,11 @@ import { Editors } from "@/form/vocab/shacl-ui.js";
 import type { NodeShapeIR, PropertyShapeIR, ShapeModel } from "@/form/ShapeIR.js";
 
 /**
- * Pure (no-wasm) test of conditional rendering in `buildFormModel`:
- * a conditional's `then` fields appear only when the projection reports the
- * condition satisfied; the `else` fields appear otherwise. Locks the TS gate
- * independently of the rudof conformance evaluation (mirrored via `satisfied`).
+ * Pure (no-wasm) test of conditional rendering in `buildFormModel`: the fields of
+ * a shape whose `sh:targetWhere` selects the focus appear only when the projection
+ * reports the focus selected. A where target has no "else": a node it does not
+ * select is simply not a target. Locks the TS gate independently of the rudof
+ * conformance evaluation (mirrored via `satisfied`).
  */
 
 const EX = "http://example.org/";
@@ -21,7 +22,7 @@ function prop(pathIri: string, opts: Partial<PropertyShapeIR> = {}): PropertySha
     cardinality: {},
     value: {},
     logical: {},
-    presentation: { names: [{ value: pathIri.split(/[#/]/).pop()!, language: "" }], descriptions: [], editor: Editors.TextField, editorSource: "fallback" },
+    presentation: { names: [{ value: pathIri.split(/[#/]/).pop()!, language: "" }], descriptions: [], editor: Editors.TextField, editorSource: "scored" },
     components: [],
     ...opts,
   };
@@ -37,8 +38,8 @@ const shape: NodeShapeIR = {
   conditionals: [
     {
       conditionId: CONDITION_ID,
+      thenId: `${EX}RestrictedDatasetShape`,
       then: [prop(`${EX}accessJustification`, { cardinality: { min: 1 } })],
-      else: [prop(`${EX}publicNote`)],
     },
   ],
 };
@@ -62,23 +63,18 @@ describe("conditional rendering (buildFormModel)", () => {
     const model = buildFormModel({ shapes, focusNode: focus, shape, satisfied });
     const paths = allFields(model).map((f) => f.path.value);
     expect(paths).toContain(`${EX}accessJustification`);
-    expect(paths).not.toContain(`${EX}publicNote`);
 
     const justification = allFields(model).find((f) => f.path.value === `${EX}accessJustification`)!;
     expect(justification.required).toBe(true);
-    expect(justification.guard).toEqual({ conditionId: CONDITION_ID, branch: "then" });
+    expect(justification.guard).toEqual({ conditionId: CONDITION_ID });
   });
 
-  it("shows the else field when the condition is NOT satisfied", () => {
-    const paths = pathsOf(new Map([[focus.value, new Set()]]));
-    expect(paths).toContain(`${EX}publicNote`);
-    expect(paths).not.toContain(`${EX}accessJustification`);
+  it("hides the field when the focus is not selected", () => {
+    expect(pathsOf(new Map([[focus.value, new Set()]]))).not.toContain(`${EX}accessJustification`);
   });
 
-  it("treats a missing satisfied entry as the else branch", () => {
-    const paths = pathsOf(new Map());
-    expect(paths).toContain(`${EX}publicNote`);
-    expect(paths).not.toContain(`${EX}accessJustification`);
+  it("hides the field when the projection says nothing about the focus", () => {
+    expect(pathsOf(new Map())).not.toContain(`${EX}accessJustification`);
   });
 
   it("always keeps the base properties regardless of the condition", () => {

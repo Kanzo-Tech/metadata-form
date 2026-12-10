@@ -33,7 +33,7 @@ export function shapeLanguages(shapes: ShapeModel): string[] {
   };
   const node = (n: NodeShapeIR): void => {
     n.properties.forEach(shape);
-    for (const c of n.conditionals ?? []) [...c.then, ...c.else].forEach(shape);
+    for (const c of n.conditionals ?? []) c.then.forEach(shape);
   };
 
   shapes.nodeShapes.forEach(node);

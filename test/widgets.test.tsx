@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MetadataForm } from "@/react/form/MetadataForm.js";
 import { useMetadataForm, type UseMetadataFormOptions } from "@/react/hooks/useMetadataForm.js";
@@ -200,6 +200,40 @@ describe("the layouts", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
   });
 
+  it("disables Next on the last step, and Back and Next bring the steps' top into view", async () => {
+    const twoSteps = `
+      @prefix sh: <http://www.w3.org/ns/shacl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+      @prefix ex: <${ex}> .
+      ex:one a sh:PropertyGroup ; rdfs:label "One" ; sh:order 1 .
+      ex:two a sh:PropertyGroup ; rdfs:label "Two" ; sh:order 2 .
+      ex:S a sh:NodeShape ; sh:targetClass ex:Thing ;
+        sh:property [ sh:path ex:name ; sh:name "Name" ; sh:group ex:one ] ;
+        sh:property [ sh:path ex:note ; sh:name "Note" ; sh:group ex:two ] .`;
+    function Steps() {
+      form = useMetadataForm({ shapes: twoSteps, rootShape: `${ex}S`, validateOn: "off" });
+      return <MetadataForm form={form} layout="steps" />;
+    }
+    const toTop = vi.spyOn(Element.prototype, "scrollIntoView");
+    try {
+      render(<Steps />);
+      await waitFor(() => expect(screen.getByText("Name")).toBeInTheDocument());
+      const next = () => screen.getByRole("button", { name: "Next" });
+      expect(next()).toBeEnabled();
+      expect(toTop).not.toHaveBeenCalled();
+
+      fireEvent.click(next());
+      await waitFor(() => expect(next()).toBeDisabled());
+      expect(toTop).toHaveBeenCalledWith({ block: "nearest" });
+
+      toTop.mockClear();
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      await waitFor(() => expect(next()).toBeEnabled());
+      expect(toTop).toHaveBeenCalledTimes(1);
+    } finally {
+      toTop.mockRestore();
+    }
+  });
+
   it("counts a step's issues without putting a button inside the step's own", async () => {
     const required = `
       @prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <${ex}> .
@@ -309,12 +343,14 @@ describe("the words of the parts the design system draws", () => {
 });
 
 describe("the default registry", () => {
-  it("has a control for every editor the engine can emit", () => {
+  it("has a control for every editor the engine can emit but rich text", () => {
     // The sixteen editors of the SHACL-UI Editor's Draft. The two that stand for a
     // resource with a shape of its own are drawn as a nested form, not a widget.
+    // Rich text is the one not implemented: a field that can only take it is
+    // reported and drawn with the application default (`UNMATCHED`).
     const nested: string[] = [Editors.Details, Editors.BlankNode];
     const widgets = Object.values(Editors).filter((e) => !nested.includes(e));
     expect(Object.values(Editors)).toHaveLength(16);
-    expect(widgets.filter((e) => !(e in defaultWidgets))).toEqual([]);
+    expect(widgets.filter((e) => !(e in defaultWidgets))).toEqual([Editors.RichText]);
   });
 });

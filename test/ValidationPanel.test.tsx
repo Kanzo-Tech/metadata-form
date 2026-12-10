@@ -57,7 +57,7 @@ const field = (over: Partial<FieldModel> & Pick<FieldModel, "id" | "label">): Fi
   path: namedNode("http://example.org/p"),
   pathKind: "predicate",
   editorId: "http://www.w3.org/ns/shacl-ui/TextFieldEditor",
-  editorSource: "fallback",
+  editorSource: "scored",
   required: true,
   repeatable: false,
   minCount: 1,

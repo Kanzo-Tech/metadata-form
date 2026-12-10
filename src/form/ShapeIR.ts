@@ -71,33 +71,33 @@ export interface LogicalConstraints {
 }
 
 /**
- * A conditional requirement stated in SHACL Core as a material implication on a
- * node shape, `sh:or ( [ sh:not C ] T )` (§4.6.1, §4.6.3): the focus conforms when
- * it does not conform to the condition `C`, or conforms to the requirements `T`.
- * The condition itself is not rendered; rudof evaluates it canonically and reports
- * whether the focus conforms to it via {@link ProjectedForm.satisfied}. When it
- * does, the `then` property shapes become visible/required. The branch shapes are
- * flattened to their property shapes so they build into fields with `buildField`.
+ * A conditional requirement stated with SHACL 1.2 Core's `sh:targetWhere`
+ * (§3.1.3.6): a node shape `T` with `sh:targetWhere C` applies to exactly the
+ * nodes that conform to `C`. Whether `T`'s fields belong to a form is therefore a
+ * question of targets, which the standard answers; nothing here decides it. rudof
+ * evaluates conformance to `C` and reports it via {@link ProjectedForm.satisfied}.
+ * `T`'s property shapes are flattened so they build into fields with `buildField`.
+ *
+ * Other ways of writing "if C then T", such as `sh:or ( [ sh:not C ] T )`, are not
+ * read as conditionals: they are constraints, validated like any other.
  */
 export interface ConditionalIR {
   /** Stable id of the condition shape `C` (an IRI, or `_:b…` for a blank node) —
    *  matches an entry in {@link ProjectedForm.satisfied} when the focus conforms
    *  to it. */
   conditionId: string;
-  /** Id (IRI, or `_:b…` for an anonymous shape) of the shape `T` the `then`
-   *  branch comes from. `validateFocus`/`projectForm` accept it, and validating
-   *  it reports the branch's own path-level results. */
-  thenId?: string;
-  /** Property shapes to show/require when the condition holds (`T`). */
+  /** Id of the shape `T` that `sh:targetWhere` makes apply. `validateFocus` and
+   *  `projectForm` accept it, and validating it reports `T`'s own path-level
+   *  results. */
+  thenId: string;
+  /** `T`'s property shapes: the fields that apply while the focus conforms to `C`. */
   then: PropertyShapeIR[];
-  /** Property shapes to show/require when it does not; empty for an implication. */
-  else: PropertyShapeIR[];
 }
 
-/** Where a shape's editor comes from. `declared` and `scored` are SHACL-UI's;
- *  `branch` and `fallback` are the engine's own, for a shape the score function
- *  returned nothing for. */
-export type EditorSource = "declared" | "scored" | "branch" | "fallback";
+/** Where a shape's editor comes from; both are SHACL-UI's. A shape the score
+ *  function returned nothing for has no editor and no source: SHACL-UI defines no
+ *  fallback widget and leaves that case to the application. */
+export type EditorSource = "declared" | "scored";
 
 /** One result of SHACL-UI's score function: an editor and the score of the
  *  `shui:WidgetScore` that matched. */
@@ -115,13 +115,12 @@ export interface PresentationHints {
   groupId?: string;
   /** The SHACL-UI editor IRI rudof chose for this shape: the best result of the
    *  score function over the specification's own scoring data, which an explicit
-   *  `shui:editor` wins. The UI maps this IRI to a widget. Always present on what
-   *  the engine emits. */
-  editor: string;
-  /** Where {@link editor} comes from. */
-  editorSource: EditorSource;
-  /** Every result of the score function, best first — the score-function results
-   *  only, so absent when {@link editorSource} is `branch` or `fallback`. */
+   *  `shui:editor` wins. The UI maps this IRI to a widget. Absent when nothing
+   *  scored: the form reports that to the application (`no-widget`). */
+  editor?: string;
+  /** Where {@link editor} comes from; absent with it. */
+  editorSource?: EditorSource;
+  /** Every result of the score function, best first; absent when nothing scored. */
   editors?: EditorScore[];
   /** The `rdfs:label`s the shapes graph holds for the predicate, when the path is
    *  a predicate IRI (SHACL-UI, "Property Labels", step 3). */
@@ -206,7 +205,7 @@ export interface NodeShapeIR {
   /** Canonical class for a new instance (the first sh:targetClass). */
   instanceClass?: string;
   properties: PropertyShapeIR[];
-  /** Conditionals stated on this node shape as `sh:or ( [ sh:not C ] T )`. Empty/absent when the shape has none. */
+  /** Shapes whose `sh:targetWhere` may select a focus of this node shape (SHACL 1.2 Core §3.1.3.6). Empty/absent when there are none. */
   conditionals?: ConditionalIR[];
   /**
    * Combinators declared on the node shape itself, constraining the focused node
